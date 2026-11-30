@@ -43,7 +43,7 @@ function mockCode(classroom, bucket) { return mockHash(classroom + '|' + bucket)
 function mockHandle(req) {
   var db = mockLoad();
   var A = req.action;
-  var adminActions = ['setup', 'listSupervisors', 'emailLinks', 'dashboard', 'report'];
+  var adminActions = ['setup', 'listSupervisors', 'dashboard', 'report'];
   var supActions = ['session', 'register', 'classroomStatus', 'selfCode'];
 
   if (adminActions.indexOf(A) >= 0) {
@@ -58,10 +58,6 @@ function mockHandle(req) {
     }
     if (!db) return mockErr('not_setup', 'El sistema no está configurado.');
     if (A === 'listSupervisors') return { ok: true, supervisors: db.supervisors };
-    if (A === 'emailLinks') {
-      if (!req.baseUrl) return mockErr('bad_request', 'Falta baseUrl.');
-      return { ok: true, sent: db.supervisors.filter(function (s) { return s.email; }).length };
-    }
     if (A === 'dashboard') return { ok: true, classrooms: mockDash(db).classrooms, totals: mockDash(db).totals };
     return { ok: true, rows: buildReport(db.students, db.registrations) };
   }

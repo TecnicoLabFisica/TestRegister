@@ -4,7 +4,7 @@ Phone-based exam attendance for EPN (Física). Supervisors register students by 
 
 ## Architecture
 - `site/`: a static frontend on GitHub Pages. Vanilla JS, **no build step**, deployed by `.github/workflows/pages.yml`.
-  - `admin.html`: used on the work PC. Uploads the two CSVs and validates them, generates links/QRs, emails supervisors, shows a live dashboard and downloads the CSV.
+  - `admin.html`: used on the work PC. Uploads the two CSVs and validates them, generates links/QRs, opens a prefilled Thunderbird draft per supervisor (mailto), shows a live dashboard and downloads the CSV.
   - `supervisor.html?t=<token>`: the phone scanner. Supports manual entry and shows the rotating self-check-in QR.
   - `checkin.html?c=<classroom>&k=<code>`: student self-check-in.
   - `js/core.js`: pure business logic (CSV parse/validate, registration decision, report). Written as plain functions with no `import`/`export`, so the same file runs in the browser, in Node tests and in Apps Script.
@@ -15,7 +15,7 @@ Phone-based exam attendance for EPN (Física). Supervisors register students by 
 
 ## Invariants (do not break)
 1. **No PII in git.** The repo is public. Real CSVs live in `data/` or `_example-data/`, both git-ignored. Tests and the mock use synthetic data only. Never paste real names, emails or IDs into code, docs, tests or commit messages.
-2. **Language.** Everything a supervisor or student sees is in **Spanish**: the supervisor and check-in pages, emails, the printable link sheet, and error and warning text. Code, comments, docs, commits and the admin page are in English. Spanish strings live in `site/js/i18n-es.js` (and in the email templates in `apps-script/`).
+2. **Language.** Everything a supervisor or student sees is in **Spanish**: the supervisor and check-in pages, emails, the printable link sheet, and error and warning text. Code, comments, docs, commits and the admin page are in English. Spanish strings live in `site/js/i18n-es.js` (the supervisor email template is there too).
 3. **Apps Script calls**: `fetch(url, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({action, ...})})`. Use text/plain so the request triggers no CORS preflight, which Apps Script can't answer.
 4. **Classroom strings match exactly** between `assigned_classroom` in the students CSV and `classroom` in the supervisors CSV, for example `E26/P5/Auditorio 2`. Several supervisors on the same classroom are co-supervisors of one shared room.
 5. **The wrong room never blocks.** Warn the supervisor in Spanish, then register anyway with `status=wrong_room`. An ID missing from the roster is registered as `unknown`. A duplicate ID is not re-registered; the first registration wins.

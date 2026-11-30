@@ -120,9 +120,16 @@
         }, function () { prompt('Copy this link', url); });
       };
       c.querySelector('.meta').appendChild(b);
+      if (s.email) {
+        var m = el('a', 'btn'); m.innerHTML = UI.icon('mail'); m.appendChild(document.createTextNode('Draft email'));
+        m.href = 'mailto:' + encodeURIComponent(s.email) + '?subject=' + encodeURIComponent(ES.email.subject(s.classroom)) +
+          '&body=' + encodeURIComponent(ES.email.body(s.name, s.classroom, url).replace(/\n/g, '\r\n'));
+        m.onclick = function () { m.className = 'btn ok'; m.textContent = 'Drafted ✓'; };
+        c.querySelector('.meta').appendChild(m);
+      }
       g.appendChild(c);
     });
-    $('bPrint').disabled = $('bEmail').disabled = !list.length;
+    $('bPrint').disabled = !list.length;
     filterLinks();
   }
   function filterLinks() {
@@ -136,16 +143,6 @@
       if (!res.ok) return fail(res);
       UI.toast('ok', res.supervisors.length + ' supervisors loaded'); showLinks(res.supervisors);
     }, netFail);
-  };
-  $('bEmail').onclick = function () {
-    UI.sheet({ icon: 'mail', kind: 'info', title: 'Email every supervisor their link?', msg: links.length + ' supervisors will receive an email in Spanish.', yes: 'Send emails', no: 'Cancel' }).then(function (yes) {
-      if (!yes) return;
-      api('emailLinks', { adminKey: key(), baseUrl: siteBase() }).then(function (res) {
-        if (!res.ok) return fail(res);
-        var f = res.failed && res.failed.length;
-        UI.toast(f ? 'warn' : 'ok', 'Emails sent: ' + res.sent, f ? 'Failed: ' + res.failed.join(', ') : '');
-      }, netFail);
-    });
   };
   $('bPrint').onclick = function () {
     var P = ES.print, box = $('print'); box.innerHTML = '';

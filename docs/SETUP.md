@@ -19,9 +19,6 @@
 ## 3. After changing backend code
 Paste or `clasp push` the new code, then Deploy → Manage deployments → edit (pencil) → Version: **New version** → Deploy. The `/exec` URL stays the same. Re-running "New deployment" creates a different URL, so avoid it.
 
-## 4. Email quota
-`emailLinks` uses MailApp: about 100 recipients/day on a consumer Gmail account and about 1500/day on Google Workspace. Check the quota before sending to many supervisors.
-
-## 5. Notes
+## 4. Notes
 - The Sheet holds personal data: do not share it beyond the admins.
 - `setup` (the admin page "Upload") replaces all students and supervisors, regenerates every token and clears all registrations. Do not run it after the exam starts.

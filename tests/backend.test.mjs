@@ -33,7 +33,7 @@ function fakeSheet() {
 }
 
 function makeEnv() {
-  const sheets = {}, props = {}, mails = [], logs = [];
+  const sheets = {}, props = {}, logs = [];
   let now = Date.parse('2026-06-01T10:00:30Z');
   const ctx = vm.createContext({
     SpreadsheetApp: { getActiveSpreadsheet: () => ({
@@ -47,14 +47,13 @@ function makeEnv() {
       computeHmacSha256Signature: (msg, key) => [...crypto.createHmac('sha256', key).update(msg).digest()].map((b) => (b > 127 ? b - 256 : b)),
     },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (t) => ({ t, setMimeType() { return this; }, getContent() { return this.t; } }) },
-    MailApp: { sendEmail: (m) => mails.push(m) },
     Logger: { log: (m) => logs.push(m) },
     console,
     Date: class extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } },
   });
   vm.runInContext(read('../apps-script/Core.gs') + '\n' + read('../apps-script/Code.gs'), ctx);
   const call = (req) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(req) } }).getContent());
-  return { ctx, call, mails, logs, props, sheets, setNow: (t) => { now = t; } };
+  return { ctx, call, logs, props, sheets, setNow: (t) => { now = t; } };
 }
 
 function setupEnv() {
@@ -183,19 +182,6 @@ test('dashboard counts and report statuses incl. absent', () => {
   assert.equal(st(otherRoom.id), 'wrong_room');
   assert.equal(st('999999999'), 'unknown');
   assert.equal(st(inA[5].id), 'absent');
-});
-
-test('emailLinks sends one email per supervisor with the right link', () => {
-  const e = setupEnv();
-  const r = e.call({ action: 'emailLinks', adminKey: e.adminKey, baseUrl: 'https://x.example/app/' });
-  assert.equal(r.sent, supervisors.length);
-  assert.equal(e.mails.length, supervisors.length);
-  e.sups.forEach((s, i) => {
-    assert.equal(e.mails[i].to, s.email);
-    assert.ok(e.mails[i].htmlBody.includes('https://x.example/app/supervisor.html?t=' + s.token));
-    assert.ok(e.mails[i].subject.startsWith('Registro de asistencia'));
-  });
-  assert.equal(e.call({ action: 'emailLinks', adminKey: e.adminKey }).error, 'bad_request');
 });
 
 test('setup replaces data and clears registrations', () => {

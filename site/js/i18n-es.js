@@ -102,5 +102,28 @@ var ES = {
       { icon: 'qr', t: 'Autoregistro', d: 'Los estudiantes se registran con el QR de tu pantalla.' },
       { icon: 'chart', t: 'Reporte', d: 'Asistencia por aula en tiempo real y descarga en CSV.' }
     ]
+  },
+  // Plain-text email drafted from the admin page (mailto:).
+  email: {
+    subject: function (classroom) { return 'Registro de asistencia – Aula ' + classroom; },
+    body: function (name, classroom, link) {
+      return [
+        'Hola ' + name + ',',
+        '',
+        'Usted es supervisor del aula ' + classroom + '. Su enlace personal para registrar la asistencia es:',
+        '',
+        link,
+        '',
+        'No comparta este enlace.',
+        '',
+        '- Ábralo en su teléfono y permita el acceso a la cámara.',
+        '- Escanee el código QR de la credencial de cada estudiante.',
+        '- Si un estudiante no tiene credencial, use «Ingresar ID».',
+        '- Use «Mostrar QR» para que los estudiantes se registren ellos mismos.',
+        '- Si un estudiante pertenece a otra aula, la aplicación se lo advertirá; aun así puede registrarlo.',
+        '',
+        'Gracias.'
+      ].join('\n');
+    }
   }
 };

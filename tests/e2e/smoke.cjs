@@ -36,9 +36,11 @@ async function run(browser, scheme) {
   L('setup toast: '+await toast(page,'#toasts'));
   const cards = await page.locator('.sup-card').count();
   await page.fill('#lf','auditorio'); L('links total '+cards+' filtered visible '+await page.locator('.sup-card:visible').count()); await page.fill('#lf','');
-  await page.click('.sup-card .btn'); L('copy btn: '+await page.locator('.sup-card .btn').first().innerText());
+  await page.click('.sup-card button.btn'); L('copy btn: '+await page.locator('.sup-card button.btn').first().innerText());
+  const mailto = await page.locator('.sup-card a.btn').first().getAttribute('href'); L('mailto: '+mailto.slice(0,120));
+  if (!mailto.startsWith('mailto:') || !mailto.includes('supervisor.html%3Ft%3D')) errs.push('bad mailto href');
   L('admin(390) hscroll '+await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
-  const link = await page.locator('.sup-card a').first().getAttribute('href');
+  const link = await page.locator('.sup-card a.linktxt').first().getAttribute('href');
 
   await page.goto(link);
   await page.waitForSelector('#app:not(.hidden)');

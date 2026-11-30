@@ -3,7 +3,8 @@
 Update at the end of every work session (either machine).
 
 ## Decisions
-- Backend: Google Apps Script + Sheet (work Google account). Self-check-in: rotating HMAC QR (60 s). Supervisor links: email + printable sheet. Public repo, PII git-ignored. Supervisor/student UI in Spanish.
+- Backend: Google Apps Script + Sheet (work Google account). Self-check-in: rotating HMAC QR (60 s). Supervisor links: mailto drafts opened in Thunderbird (sent manually) + printable sheet. Public repo, PII git-ignored. Supervisor/student UI in Spanish.
+- Nothing is emailed automatically: the admin page opens one `mailto:` draft per supervisor and the admin reviews and sends it (the backend has no mail permission).
 - `assigned_supervisors.csv` schema defined by us: `name,email,classroom,expected_students` (no real example yet).
 
 ## Done (2026-11-25, laptop)

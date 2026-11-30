@@ -15,6 +15,7 @@ Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 [x] micromamba create -f environment.yml
 [x] micromamba run -n testregister node --test   (all tests pass)
 [x] In Claude Code, install the plugins listed in .claude/settings.json with /plugin
+[ ] Set Thunderbird as the default mail app (OS settings → Default apps → Email/mailto)
 [x] Create the folder data/ (git-ignored) and put the real CSVs there
     (the laptop's _example-data/ is NOT in git: copy it over yourself or use the real files):
       data/assigned_classrooms.csv
@@ -40,7 +41,7 @@ Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 [ ] Open https://tecnicolabfisica.github.io/TestRegister/admin.html, enter the ADMIN_KEY, upload both CSVs
 [ ] Check the validation report (no red errors; review the amber warnings)
 [ ] Run setup → your supervisor link appears
-[ ] Click "Email links" → you receive the email in Spanish
+[ ] Click "Draft email" on your card → a Thunderbird window opens in Spanish → review → Send → you receive it
 [ ] Open the link on your PHONE → allow the camera
 [ ] Scan your own student card QR → registered (or a wrong-room or unknown warning, as expected)
 [ ] Check that a card held inside the on-screen frame scans quickly (the frame overlay was never tested on a real camera)
@@ -57,7 +58,7 @@ Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 5. BEFORE EACH EXAM
 [ ] Put the new CSVs in data/ and validate and upload them in the admin page
     (WARNING: setup replaces everything and clears previous registrations. Download the old CSV first!)
-[ ] Click "Email links" and/or print the link sheet as a backup
+[ ] Click "Draft email" per supervisor (review and send in Thunderbird) and/or print the link sheet as a backup
 [ ] Ask supervisors to open their link once beforehand, on Wi-Fi, so the roster gets cached on their phone
 
 6. AFTER EACH EXAM

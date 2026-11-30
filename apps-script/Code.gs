@@ -37,7 +37,7 @@ function fail(error, message) {
 
 function dispatch(req) {
   var a = req && req.action;
-  var admin = { setup: setup, listSupervisors: listSupervisors, emailLinks: emailLinks, dashboard: dashboard, report: report };
+  var admin = { setup: setup, listSupervisors: listSupervisors, dashboard: dashboard, report: report };
   var sup = { session: session, register: register, classroomStatus: classroomStatus, selfCode: selfCode };
   var has = function (o) { return Object.prototype.hasOwnProperty.call(o, a); };
   if (has(admin)) {
@@ -134,39 +134,6 @@ function setup(req) {
 
 function listSupervisors() {
   return { ok: true, supervisors: readTab('supervisors').map(publicSupervisor) };
-}
-
-function esc(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function emailLinks(req) {
-  if (typeof req.baseUrl !== 'string' || !/^https?:\/\//.test(req.baseUrl)) {
-    return fail('bad_request', 'Falta la dirección base del sitio.');
-  }
-  var sent = 0, failed = [];
-  readTab('supervisors').forEach(function (s) {
-    if (!s.email) return;
-    var link = req.baseUrl + 'supervisor.html?t=' + s.token;
-    try { MailApp.sendEmail({
-      to: s.email,
-      subject: 'Registro de asistencia – Aula ' + s.classroom,
-      htmlBody:
-        '<p>Hola ' + esc(s.name) + ',</p>' +
-        '<p>Usted es supervisor del aula <b>' + esc(s.classroom) + '</b>. Su enlace personal para registrar la asistencia es:</p>' +
-        '<p><a href="' + esc(link) + '">' + esc(link) + '</a></p>' +
-        '<p>No comparta este enlace.</p>' +
-        '<ul>' +
-        '<li>Ábralo en su teléfono y permita el acceso a la cámara.</li>' +
-        '<li>Escanee el código QR de la credencial de cada estudiante.</li>' +
-        '<li>Si un estudiante no tiene credencial, use «Ingresar ID».</li>' +
-        '<li>Use «Mostrar QR» para que los estudiantes se registren ellos mismos.</li>' +
-        '<li>Si un estudiante pertenece a otra aula, la aplicación se lo advertirá; aun así puede registrarlo.</li>' +
-        '</ul><p>Gracias.</p>'
-    }); } catch (err) { console.error(err); failed.push(s.email); return; } // e.g. daily quota hit
-    sent++;
-  });
-  return { ok: true, sent: sent, failed: failed };
 }
 
 function dashboard() {
