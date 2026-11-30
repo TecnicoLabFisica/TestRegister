@@ -48,6 +48,31 @@ function extractId(text) {
   return m ? m[1] : null;
 }
 
+// Student card QR: {name} for the identity-query format ("Nombre: ... - Cédula: ..."), {id} for any text
+// holding a 9-digit ID (bare ID, enrollment QR, URL), else null. The name format is tried first so a
+// digit run in its date cannot be read as an ID.
+function parseCardQr(text) {
+  var t = String(text);
+  var m = /Nombre:\s*(.+?)\s*-\s*C[ée]dula/i.exec(t);
+  if (m) return { name: m[1] };
+  var id = extractId(t);
+  return id ? { id: id } : null;
+}
+
+function normName(s) {
+  return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+}
+
+// IDs whose name matches exactly (case, accents, spacing ignored); if none, matches ignoring word order.
+function findIdsByName(directory, name) {
+  function key(s) { return normName(s).split(' ').sort().join(' '); }
+  var want = normName(name), ids = Object.keys(directory);
+  var hit = ids.filter(function (id) { return normName(directory[id][0]) === want; });
+  if (hit.length) return hit;
+  var k = key(name);
+  return ids.filter(function (id) { return key(directory[id][0]) === k; });
+}
+
 function validateInputs(students, supervisors) {
   var errors = [], warnings = [], classrooms = [];
   var sCols = ['id', 'name', 'email', 'assignment', 'class', 'faculty', 'career', 'assigned_classroom'];

@@ -24,6 +24,8 @@ Update at the end of every work session (either machine).
 - Supervisor email rewritten from the old Power Automate template (exam info, pickup, attendance-app steps, rules, contact, signature). Per-session details are entered in an "Email details" form on the admin Links tab (localStorage `tr.emailDetails`, never in git).
 - "Draft email" opens a greeting picker: Estimado/Estimada and name-word chips clicked in order give e.g. "Estimado Prof. Ana Pérez:". Choices are remembered per email (`tr.greetings`). Rooms with 2+ supervisors get ONE email to all of them, "Estimados profesores:", with each person's own link and reply-all coordination of pickup. "Copy text" is the fallback if a long mailto is truncated.
 
+- Card QR: three formats accepted (`parseCardQr` in core.js): a bare 9-digit ID; an enrollment QR whose text starts with the ID followed by `/NAME/...`; and an identity-query QR (`Nombre: NAME - Cédula: ... - Fecha de Consulta: ...`) that has no student ID and is matched to the roster by name (`findIdsByName`: case, accent and word-order insensitive). Every scan now opens a "¿Registrar a {nombre}?" confirm sheet. Unrecognised QRs show a toast instead of doing nothing. The decoder uses the native BarcodeDetector when available. The smoke script tests all formats end-to-end with a Chromium fake camera (MJPEG).
+
 ## Next
 - Work PC: deploy Apps Script per `docs/SETUP.md`, set `site/config.js`, then do a real-backend smoke test (own email as supervisor, scan own card).
 - Untested so far: real camera scanning after the 2026-11-30 fix, long mailto bodies in Thunderbird (truncation?), the print layout, real Apps Script behaviour (setNumberFormat, display values, quotas, lock contention under a burst of self check-ins).

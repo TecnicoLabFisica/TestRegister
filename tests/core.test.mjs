@@ -42,6 +42,38 @@ test('extractId', () => {
   assert.equal(c.extractId(''), null);
 });
 
+test('parseCardQr: bare ID, enrollment format, name format, garbage', () => {
+  assert.deepEqual(c.parseCardQr('202600001'), { id: '202600001' });
+  assert.deepEqual(c.parseCardQr('202600001/DEMO PEREZ ANA LUCIA/(XXX00) CARRERA DEMO/MATRICULADO-2026-A'), { id: '202600001' });
+  assert.deepEqual(c.parseCardQr('https://x.example/card?id=202600001'), { id: '202600001' });
+  assert.deepEqual(
+    c.parseCardQr('Nombre: DEMO PEREZ ANA LUCIA - Cédula: 0000000000- Fecha de Consulta: Mon Nov 30 2026 16:26:21 GMT-0500 (hora de Ecuador)'),
+    { name: 'DEMO PEREZ ANA LUCIA' });
+  assert.deepEqual(c.parseCardQr('nombre: Demo Perez - cedula: 0000000000'), { name: 'Demo Perez' });
+  // the name format wins even when another 9-digit run is present
+  assert.deepEqual(c.parseCardQr('Nombre: DEMO PEREZ - Cédula: 0000000000 202600001'), { name: 'DEMO PEREZ' });
+  assert.equal(c.parseCardQr('hello world'), null);
+  assert.equal(c.parseCardQr(''), null);
+});
+
+test('normName / findIdsByName', () => {
+  assert.equal(c.normName('  Peña   Núñez\tAna '), 'PENA NUNEZ ANA');
+  const dir = {
+    '202600001': ['Peña Núñez Ana Lucía', 'A'],
+    '202600002': ['Demo Perez Juan', 'A'],
+    '202600003': ['Demo Perez Juan', 'B'],
+    '202600004': ['Muestra Sofia Maria', 'A'],
+  };
+  assert.deepEqual(c.findIdsByName(dir, 'PENA NUNEZ ANA LUCIA'), ['202600001']); // case + accents
+  assert.deepEqual(c.findIdsByName(dir, 'ana lucia pena nunez'), ['202600001']); // word order
+  assert.deepEqual(c.findIdsByName(dir, 'MUESTRA  SOFIA MARIA'), ['202600004']);
+  assert.deepEqual(c.findIdsByName(dir, 'DEMO PEREZ JUAN'), ['202600002', '202600003']);
+  assert.deepEqual(c.findIdsByName(dir, 'NADIE NOEXISTE'), []);
+  // exact match is preferred over the word-order fallback
+  dir['202600005'] = ['Juan Perez Demo', 'A'];
+  assert.deepEqual(c.findIdsByName(dir, 'Demo Perez Juan'), ['202600002', '202600003']);
+});
+
 test('validateInputs: valid input builds classrooms', () => {
   const s = [stu('202600001', 'A'), stu('202600002', 'A'), stu('202600003', 'B')];
   const p = [sup('P1', 'A', 2), sup('P2', 'B', 1)];

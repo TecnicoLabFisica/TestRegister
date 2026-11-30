@@ -121,7 +121,7 @@
   }
   function ask(o) { // bottom sheet; the scanner stays paused while it is open
     if (scanner) scanner.paused = true;
-    o.no = S.cancel;
+    if (o.no === undefined) o.no = S.cancel; // no: '' gives a single-button sheet
     return UI.sheet(o).then(function (v) { if (scanner) scanner.paused = false; return v; });
   }
 
@@ -143,13 +143,28 @@
       show('warn', (d.name || id) + ': ' + S.dupe, S.dupeAt(hhmm(ex.registered_at), ex.registered_by));
       return Promise.resolve();
     }
-    if (d.status === 'ok') { queue(id, method, d, 'ok'); return Promise.resolve(); }
+    if (d.status === 'ok') {
+      if (method !== 'scan') { queue(id, method, d, 'ok'); return Promise.resolve(); }
+      return ask({ icon: 'check', kind: 'info', title: S.registerWho(d.name), msg: S.registerScanMsg(id, session.supervisor.classroom),
+        yes: S.register, yesKind: 'primary' }).then(function (yes) { if (yes) queue(id, method, d, 'ok'); });
+    }
     var wr = d.status === 'wrong_room';
     return ask({ icon: 'warn', kind: wr ? 'warn' : 'bad', title: wr ? S.wrongRoomTitle : S.unknownTitle,
-      msg: wr ? S.wrongRoomMsg(d.assigned_classroom) : S.unknownMsg(id),
+      msg: wr ? S.wrongRoomMsg(d.name, d.assigned_classroom) : S.unknownMsg(id),
       yes: wr ? S.registerHere : S.registerAnyway, yesKind: wr ? 'warn' : 'primary' }).then(function (yes) {
       if (yes) queue(id, method, d, d.status);
     });
+  }
+
+  // ---- card QR: bare ID, enrollment QR (starts with the ID) or identity-query QR (name only) ----
+  function onScan(text) {
+    var p = parseCardQr(text);
+    if (!p) return show('bad', S.qrUnknown);
+    if (p.id) return handleId(p.id, 'scan');
+    var ids = findIdsByName(session.directory, p.name);
+    if (ids.length === 1) return handleId(ids[0], 'scan');
+    ask({ icon: 'info', kind: 'info', title: ids.length ? S.nameAmbiguousTitle : S.nameNotFoundTitle,
+      msg: ids.length ? S.nameAmbiguous : S.nameNotFound(p.name), yes: S.understood, yesKind: 'primary', no: '' });
   }
 
   // ---- outbox results: duplicates from co-supervisors ----
@@ -227,7 +242,7 @@
     fb.forEach(function (b, i) { b.textContent = S.filter[fk[i]]; });
     UI.seg($('flt'), function (v) { filter = v; renderList(); });
     $('q').oninput = function () { renderList(); };
-    scanner = createScanner('reader', function (id) { handleId(id, 'scan'); });
+    scanner = createScanner('reader', onScan);
 
     $('bScan').onclick = function () {
       if (scanner.isRunning()) return stopCam();

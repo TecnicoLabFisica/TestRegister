@@ -204,9 +204,61 @@ async function run(browser, scheme) {
   await p2.screenshot({path:`${S}/redesign-admin-links-${scheme}.png`});
   await ctx.close();
 }
+
+// ---- camera scan: Chromium's fake camera plays an MJPEG of a synthetic QR; one browser per QR text ----
+const QRLIB = fs.readFileSync(require('path').join(__dirname, '..', '..', 'site', 'vendor', 'qrcode-generator-1.4.4.js'), 'utf8');
+const CASES = [ // all names/IDs come from tests/fixtures/students.csv (202600001 is in E26/P5/Auditorio 2)
+  { k: 'id', text: '202600001', sheet: /Registrar a Ana Testsson 1\?/ },
+  { k: 'enrollment', text: '202600001/ANA TESTSSON 1/(XXX00) CARRERA DEMO/MATRICULADO-2026-A', sheet: /Registrar a Ana Testsson 1\?/ },
+  { k: 'name', text: 'Nombre: ANA TESTSSON 1 - Cédula: 0000000000- Fecha de Consulta: Mon Nov 30 2026 16:26:21 GMT-0500 (hora de Ecuador)', sheet: /Registrar a Ana Testsson 1\?/ },
+  { k: 'name-unlisted', text: 'Nombre: NADIE NOEXISTE - Cédula: 0000000000- Fecha de Consulta: Mon Nov 30 2026', sheet: /No encontrado/ },
+  { k: 'garbage', text: 'https://example.test/not-a-card', toast: /Código QR no reconocido/ },
+];
+async function scanRun(scheme, c) {
+  const L = m => log.push(`[${scheme}/scan:${c.k}] ${m}`);
+  // render the QR as a 640x480 JPEG, repeated as MJPEG frames
+  const tmp = await chromium.launch({ args: ['--no-sandbox'] });
+  const qp = await tmp.newPage({ viewport: { width: 640, height: 480 } });
+  await qp.setContent('<body style="margin:0;background:#fff"><div id=b style="width:640px;height:480px;display:flex;align-items:center;justify-content:center"></div></body>');
+  await qp.addScriptTag({ content: QRLIB });
+  await qp.evaluate(t => { const q = qrcode(0, 'L'); q.addData(t); q.make(); document.getElementById('b').innerHTML = q.createSvgTag({ cellSize: 7, margin: 4, scalable: false }); }, c.text);
+  const jpg = await qp.screenshot({ type: 'jpeg', quality: 95 }); await tmp.close();
+  const file = `${S}/fake-cam-${c.k}.mjpeg`; fs.writeFileSync(file, Buffer.concat(Array(10).fill(jpg)));
+  const browser = await chromium.launch({ args: ['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${file}`] });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, permissions: ['camera'] });
+  const page = await ctx.newPage(); hook(page);
+  try {
+    await page.goto(base + 'admin.html?api=mock');
+    await page.fill('#key', 'secret');
+    await page.setInputFiles('#fStudents', FIX + 'students.csv'); await page.setInputFiles('#fSups', FIX + 'supervisors.csv');
+    await page.waitForSelector('#roomsW:not(.hidden)'); await page.click('#bSetup');
+    await page.waitForSelector('.sheet-back.open .yes'); await page.click('.sheet-back.open .yes');
+    await page.waitForSelector('.sup-card');
+    await page.goto(await page.locator('.sup-card a.linktxt').first().getAttribute('href'));
+    await page.waitForSelector('#app:not(.hidden)');
+    await page.click('#bScan');
+    if (c.toast) {
+      const t = await toast(page); L('toast: ' + t); assert(c.toast.test(t), t);
+    } else {
+      await page.waitForSelector('.sheet-back.open', { timeout: 15000 }); await page.waitForTimeout(400);
+      const sh = await txt(page, '.sheet'); L('sheet: ' + sh); assert(c.sheet.test(sh), sh);
+      if (c.k === 'name-unlisted') {
+        assert.equal(await page.locator('.sheet-back.open .no').count(), 0); // single "Entendido" button
+        await page.screenshot({ path: `${S}/scan-${c.k}-${scheme}.png` });
+        await page.click('.sheet-back.open .yes');
+      } else {
+        await page.screenshot({ path: `${S}/scan-${c.k}-${scheme}.png` });
+        await page.click('.sheet-back.open .yes');
+        const t = await toast(page); L('registered: ' + t); assert(/Ana Testsson 1/.test(t));
+        assert((await txt(page, '#recent')).includes('Ana Testsson 1'));
+      }
+    }
+  } finally { await ctx.close(); await browser.close(); }
+}
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args:['--no-sandbox'] });
   for (const scheme of ['light','dark']) await run(browser, scheme);
+  for (const scheme of ['light','dark']) for (const c of CASES) await scanRun(scheme, c);
   log.push('errors: '+JSON.stringify(errs));
   console.log(log.join('\n'));
   await browser.close();
