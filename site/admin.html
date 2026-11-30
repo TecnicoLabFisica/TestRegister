@@ -37,6 +37,22 @@
       <div class="search"><span data-icon="search"></span><input class="field" id="lf" type="search" placeholder="Filter by name or classroom" autocomplete="off"></div>
       <button class="btn" id="bPrint" disabled><span data-icon="print"></span>Print sheet</button>
     </div>
+    <details class="group emailform" id="emailForm" open>
+      <summary>Email details</summary>
+      <p class="note">Thunderbird: set Options → Send Format → Only HTML (or Config Editor <code>mail.default_send_format</code> = 2), otherwise long lines are cut at 72 characters.</p>
+      <div class="formgrid">
+        <label>Exam<input class="field" id="ed-exam" placeholder="Prueba Bimestral 1" autocomplete="off"></label>
+        <label>Subject<input class="field" id="ed-subject" placeholder="Mecánica Newtoniana (FISD134)" autocomplete="off"></label>
+        <label>Date<input class="field" id="ed-date" type="date"></label>
+        <label>Start time<input class="field" id="ed-start" type="time"></label>
+        <label>End time<input class="field" id="ed-end" type="time"></label>
+        <label>Duration (min)<input class="field" id="ed-duration" type="number" min="1" inputmode="numeric" placeholder="90"></label>
+        <label>Pickup deadline<input class="field" id="ed-pickup" type="time"></label>
+        <label>Pickup place<input class="field" id="ed-place" autocomplete="off"></label>
+        <label class="wide">WhatsApp / contact URL (optional)<input class="field" id="ed-contact" type="url" autocomplete="off"></label>
+        <label class="wide">Signature<textarea class="field" id="ed-sig" rows="3"></textarea></label>
+      </div>
+    </details>
     <div class="supgrid" id="supGrid"></div>
   </section>
 

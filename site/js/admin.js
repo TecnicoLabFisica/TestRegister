@@ -55,6 +55,10 @@
     Promise.all([readFile($('fStudents')), readFile($('fSups'))]).then(function (v) {
       zone($('dz1'), v[0], 'Students CSV'); zone($('dz2'), v[1], 'Supervisors CSV');
       students = v[0] && v[0].rows; supervisors = v[1] && v[1].rows;
+      if (students && !$('ed-subject').value) { // prefill the email subject from the roster
+        var a = students.filter(function (r) { return r.assignment; })[0];
+        if (a) { $('ed-subject').value = a.assignment; saveDetails(); }
+      }
       var box = $('msgs'); box.innerHTML = '';
       ['roomsH', 'roomsW'].forEach(function (i) { $(i).classList.add('hidden'); }); $('bSetup').disabled = true;
       if (!students || !supervisors) return;
@@ -96,6 +100,118 @@
     });
   };
 
+  // ---- email details (kept in this browser only) ----
+  var DKEY = 'tr.emailDetails', GKEY = 'tr.greetings', cardBtns = {};
+  var DEFAULT_PLACE = 'Laboratorios de Física (Edificio 6 - Civil/Ambiental, piso 1)';
+  var DFIELDS = ['exam', 'subject', 'date', 'start', 'end', 'duration', 'pickup', 'place', 'contact', 'sig'];
+  var REQUIRED = { exam: 'Exam', subject: 'Subject', date: 'Date', start: 'Start time', end: 'End time', duration: 'Duration', pickup: 'Pickup deadline', place: 'Pickup place' };
+  function readJson(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+  function writeJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function saveDetails() { var o = {}; DFIELDS.forEach(function (f) { o[f] = $('ed-' + f).value; }); writeJson(DKEY, o); }
+  (function () {
+    var o = readJson(DKEY);
+    DFIELDS.forEach(function (f) { $('ed-' + f).value = o[f] != null ? o[f] : (f === 'place' ? DEFAULT_PLACE : ''); $('ed-' + f).oninput = saveDetails; });
+  })();
+  // Returns the template's details object (Spanish-formatted), or null after nudging the admin to fill the form.
+  function readDetails() {
+    var v = {}; DFIELDS.forEach(function (f) { v[f] = $('ed-' + f).value.trim(); });
+    var miss = Object.keys(REQUIRED).filter(function (f) { return !v[f]; });
+    if (miss.length) {
+      $('emailForm').open = true; $('emailForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      UI.toast('bad', 'Fill in the email details first', 'Missing: ' + miss.map(function (f) { return REQUIRED[f]; }).join(', '));
+      return null;
+    }
+    var hm = function (t) { return t.replace(':', 'h'); };
+    return { exam: v.exam, subject: v.subject,
+      dateText: new Date(v.date + 'T12:00:00').toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+      start: hm(v.start), end: hm(v.end), duration: v.duration, pickupBy: hm(v.pickup), pickupPlace: v.place, contact: v.contact, signature: v.sig };
+  }
+
+  // ---- greeting picker: pick the words of each name, in order ----
+  function roomOf(classroom) { return links.filter(function (x) { return x.classroom === classroom && x.email; }); }
+  function greetSheet(people, d, opener) {
+    var room = people[0].classroom, group = people.length > 1, saved = readJson(GKEY);
+    var st = people.map(function (p) {
+      var o = saved[p.email] || {}, ws = p.name.split(/\s+/).filter(Boolean);
+      return { p: p, ws: ws, g: o.g === 'Estimada' ? 'Estimada' : 'Estimado', words: (o.words || []).filter(function (w) { return ws.indexOf(w) >= 0; }), chips: [] };
+    });
+    var gender = st[0].g;
+    var back = el('div', 'sheet-back'), sh = el('div', 'sheet gsheet');
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+    sh.appendChild(el('div', 'grab')); sh.appendChild(el('h2', '', 'Draft email'));
+    sh.appendChild(el('p', '', (group ? 'One email to all ' + people.length + ' supervisors of ' : 'Personal email for the supervisor of ') + room + '. Click the words of each name in order.'));
+    var seg = el('div', 'seg');
+    [['Estimado', group ? 'Estimados profesores' : 'Estimado'], ['Estimada', group ? 'Estimadas profesoras' : 'Estimada']].forEach(function (a) {
+      var b = el('button', '', a[1]); b.type = 'button'; b.setAttribute('data-v', a[0]); seg.appendChild(b);
+    });
+    sh.appendChild(seg);
+    UI.seg(seg, function (v) { gender = v; update(); }, gender);
+
+    st.forEach(function (x) {
+      var box = el('div', 'gperson'), row = el('div', 'gwords');
+      if (group) box.appendChild(el('b', '', x.p.name));
+      row.appendChild(el('span', 'gword fixed', 'Prof.'));
+      x.ws.forEach(function (w) {
+        var c = el('button', 'gword', w); c.type = 'button';
+        c.onclick = function () { var i = x.words.indexOf(w); if (i >= 0) x.words.splice(i, 1); else x.words.push(w); update(); };
+        row.appendChild(c); x.chips.push(c);
+      });
+      var rs = el('button', 'gword reset', 'Reset'); rs.type = 'button'; rs.onclick = function () { x.words = []; update(); };
+      row.appendChild(rs); box.appendChild(row);
+      x.pv = el('div', 'gpv'); box.appendChild(x.pv);
+      sh.appendChild(box);
+    });
+
+    var btns = el('div', 'sh-btns'), bOpen = el('button', 'btn big primary', 'Open draft'), bCopy = el('button', 'btn big gray', 'Copy text'), bNo = el('button', 'btn big gray', 'Cancel');
+    [bOpen, bCopy, bNo].forEach(function (b) { b.type = 'button'; btns.appendChild(b); });
+    sh.appendChild(btns); back.appendChild(sh); document.body.appendChild(back);
+
+    function prof(x) { return 'Prof. ' + x.words.join(' '); }
+    function build() {
+      var data = { group: group, room: room, details: d,
+        greeting: group ? (gender === 'Estimada' ? 'Estimadas profesoras' : 'Estimados profesores') : gender + ' ' + prof(st[0]),
+        n: Math.max.apply(null, people.map(function (p) { return Number(p.expected_students) || 0; })),
+        people: st.map(function (x) { return { prof: prof(x), link: linkFor(x.p) }; }) };
+      return { subject: ES.email.subject(data), body: ES.email.body(data) };
+    }
+    function update() {
+      st.forEach(function (x) {
+        x.chips.forEach(function (c, i) { var on = x.words.indexOf(x.ws[i]) >= 0; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+        x.pv.textContent = !x.words.length ? 'Pick at least one word' : group ? prof(x) : gender + ' ' + prof(x) + ':';
+      });
+      var all = readJson(GKEY); st.forEach(function (x) { all[x.p.email] = { g: group ? x.g : gender, words: x.words }; }); writeJson(GKEY, all);
+      var ok = st.every(function (x) { return x.words.length; });
+      bOpen.disabled = bCopy.disabled = !ok;
+      if (ok) { // exposed so the E2E test can read it without navigating
+        var m = build();
+        bOpen.setAttribute('data-mailto', 'mailto:' + people.map(function (p) { return encodeURIComponent(p.email); }).join(',') +
+          '?subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(m.body.replace(/\n/g, '\r\n')));
+      } else bOpen.removeAttribute('data-mailto');
+    }
+    var closed = false;
+    function done() {
+      if (closed) return; closed = true;
+      document.removeEventListener('keydown', onKey); back.classList.remove('open');
+      setTimeout(function () { back.remove(); if (opener && opener.focus) opener.focus(); }, 280);
+    }
+    function onKey(e) { if (e.key === 'Escape') done(); }
+    document.addEventListener('keydown', onKey);
+    back.onclick = function (e) { if (e.target === back) done(); };
+    bNo.onclick = done;
+    bOpen.onclick = function () {
+      var url = bOpen.getAttribute('data-mailto'); if (!url) return;
+      done(); (cardBtns[room] || []).forEach(function (b) { b.className = 'btn ok'; b.textContent = 'Drafted ✓'; });
+      location.href = url;
+    };
+    bCopy.onclick = function () {
+      var m = build(), text = 'Asunto: ' + m.subject + '\n\n' + m.body;
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { UI.toast('ok', 'Text copied'); },
+        function () { prompt('Copy this text', text); });
+    };
+    update();
+    requestAnimationFrame(function () { back.classList.add('open'); (st[0].chips[0] || bNo).focus(); });
+  }
+
   // ---- supervisor links ----
   function qrSvg(url, cell) {
     var q = qrcode(0, 'M'); q.addData(url); q.make();
@@ -103,7 +219,7 @@
   }
   function linkFor(s) { return withMock(siteBase() + 'supervisor.html?t=' + s.token); }
   function showLinks(list) {
-    links = list;
+    links = list; cardBtns = {};
     var g = $('supGrid'); g.innerHTML = '';
     list.forEach(function (s) {
       var url = linkFor(s), c = el('div', 'group sup-card');
@@ -121,10 +237,9 @@
       };
       c.querySelector('.meta').appendChild(b);
       if (s.email) {
-        var m = el('a', 'btn'); m.innerHTML = UI.icon('mail'); m.appendChild(document.createTextNode('Draft email'));
-        m.href = 'mailto:' + encodeURIComponent(s.email) + '?subject=' + encodeURIComponent(ES.email.subject(s.classroom)) +
-          '&body=' + encodeURIComponent(ES.email.body(s.name, s.classroom, url).replace(/\n/g, '\r\n'));
-        m.onclick = function () { m.className = 'btn ok'; m.textContent = 'Drafted ✓'; };
+        var m = el('button', 'btn'); m.type = 'button'; m.innerHTML = UI.icon('mail'); m.appendChild(document.createTextNode('Draft email'));
+        m.onclick = function () { var d = readDetails(); if (d) greetSheet(roomOf(s.classroom), d, m); };
+        (cardBtns[s.classroom] = cardBtns[s.classroom] || []).push(m);
         c.querySelector('.meta').appendChild(m);
       }
       g.appendChild(c);

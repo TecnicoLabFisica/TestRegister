@@ -7,7 +7,7 @@ function createScanner(elId, onId) {
       if (running) return Promise.resolve();
       qr = qr || new Html5Qrcode(elId);
       running = true;
-      return qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 } }, function (text) {
+      return qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: function (w, h) { var s = Math.floor(Math.min(w, h) * 0.68); return { width: s, height: s }; } }, function (text) { // qrbox matches .vf inset:16%
         var id = extractId(text), now = Date.now();
         if (!id) return;
         var seen = last[id]; last[id] = now; // sliding: a card held in view (e.g. during a modal) never re-fires

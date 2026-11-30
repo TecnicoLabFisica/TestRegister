@@ -19,11 +19,17 @@ Update at the end of every work session (either machine).
 - Repo pushed. Pages is live at https://tecnicolabfisica.github.io/TestRegister/ and CI is green.
 - Apple-style redesign plus features: supervisor roster search and tap-to-register, bottom sheets, admin KPI tiles, room drill-down and student search. Scripted E2E in `tests/e2e/smoke.cjs`.
 
+## Done (2026-11-30, work PC)
+- Camera fix: html5-qrcode sets an inline `position:relative` on `#reader`, which collapsed it to 0 px (black viewfinder). `#reader` now uses `position:absolute !important`. The qrbox is 68% of the frame, matching the `.vf` corners. Needs a real-phone recheck.
+- Supervisor email rewritten from the old Power Automate template (exam info, pickup, attendance-app steps, rules, contact, signature). Per-session details are entered in an "Email details" form on the admin Links tab (localStorage `tr.emailDetails`, never in git).
+- "Draft email" opens a greeting picker: Estimado/Estimada and name-word chips clicked in order give e.g. "Estimado Prof. Juan Naranjo:". Choices are remembered per email (`tr.greetings`). Rooms with 2+ supervisors get ONE email to all of them, "Estimados profesores:", with each person's own link and reply-all coordination of pickup. "Copy text" is the fallback if a long mailto is truncated.
+
 ## Next
 - Work PC: deploy Apps Script per `docs/SETUP.md`, set `site/config.js`, then do a real-backend smoke test (own email as supervisor, scan own card).
-- Untested so far: real camera scanning (check that the viewfinder overlay lines up with html5-qrcode's scan box), the print layout, real Apps Script behaviour (setNumberFormat, display values, quotas, lock contention under a burst of self check-ins).
+- Untested so far: real camera scanning after the 2026-11-30 fix, long mailto bodies in Thunderbird (truncation?), the print layout, real Apps Script behaviour (setNumberFormat, display values, quotas, lock contention under a burst of self check-ins).
 - Optional: ponytail-review (over-engineering pass).
 
 ## Gotchas
+- Thunderbird's default "Automatic" send format sends a mailto draft as plain text hard-wrapped at 72 chars (format=flowed). Outlook and Gmail show those breaks literally, so the email looks chopped. Fix: Config Editor `mail.default_send_format` = 2 (Only HTML).
 - `node --test tests/` fails on Node 22; use plain `node --test`.
 - The Playwright MCP needs Chrome (`npx playwright install chrome`). Without it, drive playwright-core with the cached chromium.

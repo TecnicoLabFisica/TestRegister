@@ -130,7 +130,8 @@ button.row:active { background: var(--fill); }
 @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .cam { position: relative; aspect-ratio: 1 / 1; max-height: 62vh; width: 100%; border-radius: 22px; overflow: hidden; background: #0b0b0d; box-shadow: var(--shadow-lg); margin-top: 8px; }
-#reader { position: absolute; inset: 0; border: 0 !important; }
+/* html5-qrcode sets inline position:relative on start, which collapses #reader to 0 px; !important wins. */
+#reader { position: absolute !important; inset: 0; border: 0 !important; }
 #reader video { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; }
 #reader > div, #reader__scan_region { height: 100% !important; min-height: 0 !important; }
 #reader #qr-shaded-region { display: none !important; }
@@ -335,6 +336,27 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .scard .top1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .scard .top1 b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .scard .dl { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+/* ---------- email details form + greeting picker ---------- */
+.emailform { margin-bottom: 14px; }
+.emailform summary { padding: 14px 16px; font-weight: 600; cursor: pointer; }
+.formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding: 0 16px 16px; }
+.formgrid label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
+.formgrid .field { margin-top: 6px; }
+.formgrid .wide { grid-column: 1 / -1; }
+textarea.field { resize: vertical; font-family: var(--font); }
+.sheet.gsheet { text-align: left; max-height: 92vh; overflow-y: auto; }
+.gsheet p { margin-bottom: 12px; }
+.gsheet .seg { margin-bottom: 14px; }
+.gperson + .gperson { margin-top: 16px; padding-top: 12px; border-top: .5px solid var(--sep); }
+.gperson > b { display: block; margin-bottom: 8px; overflow-wrap: anywhere; }
+.gwords { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gword { min-height: 44px; padding: 6px 16px; border: 2px solid transparent; border-radius: 99px; background: var(--fill); color: var(--fg); font: 600 16px var(--font); cursor: pointer; }
+.gword.fixed { background: none; color: var(--muted); cursor: default; padding-left: 4px; padding-right: 4px; }
+.gword.on { background: var(--info-soft); color: var(--info-t); border-color: var(--blue); }
+.gword.reset { background: none; color: var(--link); font-weight: 500; }
+.gpv { margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: var(--info-soft); color: var(--info-t); font-weight: 600; overflow-wrap: anywhere; min-height: 44px; }
+.gsheet .sh-btns { margin-top: 18px; }
 
 /* ---------- motion + print ---------- */
 @media (prefers-reduced-motion: reduce) {

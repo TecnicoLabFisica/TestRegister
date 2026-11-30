@@ -37,8 +37,46 @@ async function run(browser, scheme) {
   const cards = await page.locator('.sup-card').count();
   await page.fill('#lf','auditorio'); L('links total '+cards+' filtered visible '+await page.locator('.sup-card:visible').count()); await page.fill('#lf','');
   await page.click('.sup-card button.btn'); L('copy btn: '+await page.locator('.sup-card button.btn').first().innerText());
-  const mailto = await page.locator('.sup-card a.btn').first().getAttribute('href'); L('mailto: '+mailto.slice(0,120));
-  if (!mailto.startsWith('mailto:') || !mailto.includes('supervisor.html%3Ft%3D')) errs.push('bad mailto href');
+  // email details form: Draft with empty required fields must toast and not open the dialog
+  await page.fill('#ed-place','');
+  await page.locator('.sup-card:has-text("Supervisor Demo 1") button:has-text("Draft email")').click();
+  L('draft w/o details: '+await toast(page,'#toasts')); assert.equal(await page.locator('.sheet-back').count(),0);
+  await page.fill('#ed-place','Laboratorio Demo');
+  await page.fill('#ed-exam','Prueba Bimestral 9'); await page.fill('#ed-date','2026-12-05');
+  await page.fill('#ed-start','11:00'); await page.fill('#ed-end','13:00'); await page.fill('#ed-duration','90'); await page.fill('#ed-pickup','10:50');
+  await page.fill('#ed-contact','https://example.test/chat'); await page.fill('#ed-sig','Firma Demo');
+  L('subject prefilled from CSV: '+await page.inputValue('#ed-subject'));
+  assert((await page.inputValue('#ed-subject')).length>0);
+  // personal email (single-supervisor room): pick words, check preview, read the mailto
+  await page.locator('.sup-card:has-text("Supervisor Demo 1") button:has-text("Draft email")').click();
+  await page.waitForSelector('.sheet-back.open .gsheet');
+  assert(await page.isDisabled('.gsheet .sh-btns .primary'));
+  await page.click('.gsheet .gword:text-is("Demo")'); await page.click('.gsheet .gword:text-is("Supervisor")');
+  await page.click('.gsheet .seg [data-v=Estimada]');
+  const pv = await page.innerText('.gsheet .gpv'); L('preview: '+pv);
+  assert.equal(pv,'Estimada Prof. Demo Supervisor:');
+  await page.screenshot({path:`${S}/redesign-admin-greet-${scheme}.png`});
+  const mailto = decodeURIComponent(await page.getAttribute('.gsheet .primary','data-mailto')); L('mailto: '+mailto.slice(0,160));
+  const raw = await page.getAttribute('.gsheet .primary','data-mailto');
+  if (!raw.startsWith('mailto:sup1%40example.edu?subject=') || !raw.includes('supervisor.html%3Ft%3D') || !mailto.includes('Estimada Prof. Demo Supervisor:')) errs.push('bad mailto');
+  await page.click('.gsheet .gword:text-is("Reset")'); assert(await page.isDisabled('.gsheet .sh-btns .primary'));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400); assert.equal(await page.locator('.sheet-back').count(),0);
+  // group email (Auditorio 2 has two supervisors): one email, both cards turn into Drafted
+  const grpCard = page.locator('.sup-card').first();
+  await grpCard.locator('button:has-text("Draft email")').click();
+  await page.waitForSelector('.sheet-back.open .gsheet');
+  L('group dialog: '+await txt(page,'.gsheet'));
+  assert.equal(await page.locator('.gsheet .gperson').count(),2);
+  await page.locator('.gsheet .gperson').nth(0).locator('.gword:text-is("Demo")').click();
+  assert(await page.isDisabled('.gsheet .sh-btns .primary'));
+  await page.locator('.gsheet .gperson').nth(1).locator('.gword:text-is("Demo")').click();
+  const g = decodeURIComponent(await page.getAttribute('.gsheet .primary','data-mailto')); L('group mailto: '+g.slice(0,120));
+  if (!g.startsWith('mailto:supa1@example.edu,supa2@example.edu?subject=')) errs.push('bad group mailto');
+  if ((g.match(/supervisor\.html\?t=/g)||[]).length!==2 || !g.includes('Estimados profesores:')) errs.push('bad group body');
+  await page.waitForTimeout(500); await page.screenshot({path:`${S}/redesign-admin-greet-group-${scheme}.png`});
+  await page.click('.gsheet .sh-btns .primary'); await page.waitForTimeout(400);
+  L('drafted cards: '+await page.locator('.sup-card button.ok:has-text("Drafted")').count());
+  assert.equal(await page.locator('.sup-card button.ok:has-text("Drafted")').count(),2);
   L('admin(390) hscroll '+await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
   const link = await page.locator('.sup-card a.linktxt').first().getAttribute('href');
 

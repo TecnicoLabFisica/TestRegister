@@ -29,7 +29,7 @@ var ES = {
     idLabel: 'ID de estudiante (9 dígitos)',
     register: 'Registrar',
     badId: 'El ID debe tener exactamente 9 dígitos.',
-    cameraError: 'No se pudo abrir la cámara. Revisa los permisos o usa «Ingresar ID».',
+    cameraError: 'No se pudo abrir la cámara. Revisa los permisos o escribe el ID en el campo de abajo.',
     recent: 'Recientes',
     noRecent: 'Aún no hay registros.',
     dupe: 'Ya registrado',
@@ -87,7 +87,7 @@ var ES = {
     steps: [
       'Abre tu enlace en el celular (o escanea este QR).',
       'Escanea el carnet de cada estudiante al ingresar al aula.',
-      'Si falla el escáner, usa «Ingresar ID» y escribe los 9 dígitos.'
+      'Si falla el escáner, escribe los 9 dígitos en el campo «ID de estudiante (9 dígitos)».'
     ],
     private: 'Personal e intransferible'
   },
@@ -104,26 +104,47 @@ var ES = {
     ]
   },
   // Plain-text email drafted from the admin page (mailto:).
+  // d = {group, greeting, people:[{prof, link}], room, n, details:{exam, subject, dateText, start, end, duration, pickupBy, pickupPlace, contact, signature}}
   email: {
-    subject: function (classroom) { return 'Registro de asistencia – Aula ' + classroom; },
-    body: function (name, classroom, link) {
-      return [
-        'Hola ' + name + ',',
-        '',
-        'Usted es supervisor del aula ' + classroom + '. Su enlace personal para registrar la asistencia es:',
-        '',
-        link,
-        '',
-        'No comparta este enlace.',
-        '',
-        '- Ábralo en su teléfono y permita el acceso a la cámara.',
-        '- Escanee el código QR de la credencial de cada estudiante.',
-        '- Si un estudiante no tiene credencial, use «Ingresar ID».',
-        '- Use «Mostrar QR» para que los estudiantes se registren ellos mismos.',
-        '- Si un estudiante pertenece a otra aula, la aplicación se lo advertirá; aun así puede registrarlo.',
-        '',
-        'Gracias.'
-      ].join('\n');
+    subject: function (d) { return 'Supervisión de la ' + d.details.exam + ' – ' + d.details.subject + ' – ' + d.room; },
+    body: function (d) {
+      var x = d.details, g = d.group, sup = ES.sup;
+      var v = function (usted, ustedes) { return g ? ustedes : usted; };
+      var L = [d.greeting + ':', ''];
+      L.push(v('A continuación, encontrará', 'A continuación, encontrarán') + ' la información para la supervisión de la ' + x.exam + ' de ' + x.subject + (g ? ' en ' + d.room : '') + '.', '');
+      L.push('INFORMACIÓN GENERAL');
+      L.push('• Fecha: ' + x.dateText + '.');
+      L.push('• Hora y duración: la prueba se rendirá entre las ' + x.start + ' y las ' + x.end + '. Tiene una duración de ' + x.duration +
+        ' minutos, contados desde el momento en que ' + v('usted decida', 'los supervisores decidan') + ' dar inicio a la prueba.');
+      L.push('• Lugar: ' + d.room + '.');
+      L.push('• Estudiantes: ' + d.n + '.');
+      if (g) L.push('• Supervisores asignados: ' + d.people.length + '.');
+      L.push('• Retiro de pruebas: ' + (g
+        ? 'las pruebas se retiran en ' + x.pickupPlace + ' hasta las ' + x.pickupBy + '. Al ser un grupo numeroso de supervisores, no es necesario que todos acudan: basta con que al menos dos profesores se ofrezcan a retirar las pruebas y a devolverlas una vez finalizada la prueba. Agradeceré que quienes puedan hacerlo respondan a todos en este correo para coordinar.'
+        : 'retire las pruebas en ' + x.pickupPlace + ' hasta las ' + x.pickupBy + ' y, al finalizar, devuélvalas en el mismo lugar.'), '');
+      L.push('REGISTRO DE ASISTENCIA');
+      L.push('La asistencia se registra desde el teléfono, sin papel.', '');
+      if (g) {
+        d.people.forEach(function (p) { L.push(p.prof + ': ' + p.link); });
+        L.push('', 'Cada profesor use su propio enlace y no lo comparta.', '');
+      } else {
+        L.push('Su enlace personal (no lo comparta):', d.people[0].link, '');
+      }
+      L.push('1. ' + v('Ábralo', 'Ábranlo') + ' en su teléfono y ' + v('permita', 'permitan') + ' el acceso a la cámara.');
+      L.push('2. ' + v('Toque', 'Toquen') + ' «' + sup.scan + '», ' + v('apunte', 'apunten') + ' al código QR del carnet de cada estudiante y ' + v('verifique', 'verifiquen') + ' que la foto del carnet corresponda al estudiante.');
+      L.push('3. Si un carnet no se puede escanear, ' + v('escriba', 'escriban') + ' los 9 dígitos en el campo «' + sup.idLabel + '» que está debajo de la cámara.');
+      L.push('4. Si lo desea, ' + v('abra', 'abran') + ' la pestaña «' + sup.tabs.qr + '» para mostrar el código y que los estudiantes se registren ellos mismos.');
+      L.push('5. Si un estudiante pertenece a otra aula, la aplicación lo advertirá: ' + v('indíquele', 'indíquenle') + ' su aula asignada. Aun así se lo puede registrar.', '');
+      L.push('La aplicación funciona sin conexión; los registros se envían automáticamente.', '');
+      L.push('DURANTE Y DESPUÉS DE LA PRUEBA');
+      L.push('• Los estudiantes pueden retirarse cuando hayan terminado su prueba.');
+      L.push('• Los estudiantes NO pueden llevarse el ejemplar de la prueba. Al finalizar, ' + v('recoja', 'recojan') + ' tanto las hojas de respuesta como los ejemplares de la prueba.');
+      L.push('• ' + v('Coloque', 'Coloquen') + ' las hojas de respuesta en el sobre manila, y ' + v('entregue', 'entreguen') + ' el sobre y los ejemplares en el mismo lugar donde ' + v('los retiró', 'los retiraron') + '.', '');
+      L.push(v('Si tiene alguna consulta o se presenta alguna eventualidad, puede', 'Si tienen alguna consulta o se presenta alguna eventualidad, pueden') +
+        ' responder a este correo' + (x.contact ? ' o escribir por WhatsApp:\n' + x.contact : '.'), '');
+      L.push('Muchas gracias por su tiempo y colaboración.', '', 'Saludos cordiales,');
+      if (x.signature) L.push('', x.signature);
+      return L.join('\n');
     }
   }
 };
