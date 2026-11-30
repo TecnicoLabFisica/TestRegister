@@ -25,15 +25,15 @@ Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 3. WORK PC: GOOGLE BACKEND (one time, with the work Google account)
 [x] Create a new Google Sheet (e.g. "TestRegister – datos"). Don't share it: it holds personal data
 [x] Sheet → Extensions → Apps Script
-[ ] Create the file Code.gs and paste in apps-script/Code.gs
-[ ] Create the file Core.gs and paste in apps-script/Core.gs
-[ ] Project Settings → tick "Show appsscript.json manifest" → paste in apps-script/appsscript.json
-[ ] In the editor, select the function initSecrets → Run → authorize
-[ ] Copy the ADMIN_KEY from the execution log and keep it somewhere safe (a password manager)
-[ ] Deploy → New deployment → Web app; Execute as: Me; Who has access: Anyone → Deploy
-[ ] Copy the web app URL (it ends in /exec)
-[ ] Paste it into site/config.js:  window.TR_CONFIG = { apiUrl: 'https://script.google.com/macros/s/.../exec' };
-[ ] git add site/config.js && git commit -m "Configure backend URL" && git push
+[x] Create the file Code.gs and paste in apps-script/Code.gs
+[x] Create the file Core.gs and paste in apps-script/Core.gs
+[x] Project Settings → tick "Show appsscript.json manifest" → paste in apps-script/appsscript.json
+[x] In the editor, select the function initSecrets → Run → authorize
+[x] Copy the ADMIN_KEY from the execution log and keep it somewhere safe (a password manager)
+[x] Deploy → New deployment → Web app; Execute as: Me; Who has access: Anyone → Deploy
+[x] Copy the web app URL (it ends in /exec)
+[x] Paste it into site/config.js:  window.TR_CONFIG = { apiUrl: 'https://script.google.com/macros/s/.../exec' };
+[x] git add site/config.js && git commit -m "Configure backend URL" && git push
 [ ] Wait for the Actions run to go green
 
 4. FIRST REAL TEST (before any exam)
