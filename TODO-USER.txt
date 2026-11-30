@@ -34,7 +34,7 @@ Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 [x] Copy the web app URL (it ends in /exec)
 [x] Paste it into site/config.js:  window.TR_CONFIG = { apiUrl: 'https://script.google.com/macros/s/.../exec' };
 [x] git add site/config.js && git commit -m "Configure backend URL" && git push
-[ ] Wait for the Actions run to go green
+[x] Wait for the Actions run to go green
 
 4. FIRST REAL TEST (before any exam)
 [ ] Make a test supervisors CSV with your own name/email and a classroom from the students CSV
