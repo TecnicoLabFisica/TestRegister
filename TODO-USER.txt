@@ -37,35 +37,33 @@ Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 [x] Wait for the Actions run to go green
 
 4. FIRST REAL TEST (before any exam)
-[ ] Make a test supervisors CSV with your own name/email and a classroom from the students CSV
-[ ] Open https://tecnicolabfisica.github.io/TestRegister/admin.html, enter the ADMIN_KEY, upload both CSVs
-[ ] Check the validation report (no red errors; review the amber warnings)
-[ ] Run setup → your supervisor link appears
-[ ] Click "Draft email" on your card → a Thunderbird window opens in Spanish → review → Send → you receive it
-[ ] Open the link on your PHONE → allow the camera
-[ ] Scan your own student card QR → registered (or a wrong-room or unknown warning, as expected)
-[ ] Check that a card held inside the on-screen frame scans quickly (the frame overlay was never tested on a real camera)
-[ ] "Lista" tab: search a name, tap a missing student → "¿Registrar a …?" → registered
-[ ] Type an ID by hand → registered
-[ ] Type an ID from another classroom → Spanish warning → "Registrar aquí" → registered
-[ ] "Mostrar QR" → scan it with a second phone → enter an ID → "¡Registro exitoso!"
-[ ] Turn on airplane mode, register an ID (a "pendiente" badge appears), turn airplane mode off, and the badge clears
-[ ] Admin page: the dashboard shows the counts → "Download CSV" → open it in Excel and check the accents and statuses
-[ ] Print the link sheet (Ctrl+P) and check that the layout and QR codes look right
-[ ] Check that the Sheet tabs (students / supervisors / registrations) show 9-digit IDs as text, not numbers
-[ ] Tell Claude about anything that failed or looked odd
+[x] Make a test supervisors CSV with your own name/email and a classroom from the students CSV
+[x] Open https://tecnicolabfisica.github.io/TestRegister/admin.html, enter the ADMIN_KEY, upload both CSVs
+[x] Check the validation report (no red errors; review the amber warnings)
+[x] Run setup → your supervisor link appears
+[x] Click "Draft email" on your card → a Thunderbird window opens in Spanish → review → Send → you receive it
+[x] Open the link on your PHONE → allow the camera
+[x] Scan your own student card QR → registered (or a wrong-room or unknown warning, as expected)
+[x] Check that a card held inside the on-screen frame scans quickly (the frame overlay was never tested on a real camera)
+[x] "Lista" tab: search a name, tap a missing student → "¿Registrar a …?" → registered
+[x] Type an ID by hand → registered
+[x] Type an ID from another classroom → Spanish warning → "Registrar aquí" → registered
+[x] "Mostrar QR" → scan it with a second phone → enter an ID → "¡Registro exitoso!"
+[x] Turn on airplane mode, register an ID (a "pendiente" badge appears), turn airplane mode off, and the badge clears
+[x] Admin page: the dashboard shows the counts → "Download CSV" → open it in Excel and check the accents and statuses
+[x] Print the link sheet (Ctrl+P) and check that the layout and QR codes look right
+[x] Check that the Sheet tabs (students / supervisors / registrations) show 9-digit IDs as text, not numbers
+[x] Tell Claude about anything that failed or looked odd
 
 5. BEFORE EACH EXAM
 [ ] Put the new CSVs in data/ and validate and upload them in the admin page
     (WARNING: setup replaces everything and clears previous registrations. Download the old CSV first!)
-[ ] (once per machine) Thunderbird → Settings → General → Config Editor… → mail.default_send_format = 2 (Only HTML),
-    otherwise Thunderbird cuts long lines at 72 characters and the email arrives chopped
+[x] (once per machine) Thunderbird → Settings → General → Config Editor… → mail.default_send_format = 2 (Only HTML),
+    otherwise Thunderbird cuts long lines at 72 characters and the email arrives chopped (done on the work PC)
 [ ] Admin page → Links → fill "Email details" (exam, subject, date, hours, pickup, signature, WhatsApp); saved in this browser only
 [ ] Click "Draft email" per room, pick Estimado/Estimada and the name words, Open draft (review and send in Thunderbird)
     and/or print the link sheet as a backup. If the draft body looks cut off, use "Copy text" and paste it instead
 [ ] Ask supervisors to open their link once beforehand, on Wi-Fi, so the roster gets cached on their phone
-
-[ ] (once) Re-test camera scanning on a phone: after the 2026-11-30 fix the live video should fill the square
 
 6. AFTER EACH EXAM
 [ ] Admin page → Download CSV → save it in data/ (filter status = absent / wrong_room / unknown)
