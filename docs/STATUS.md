@@ -22,7 +22,7 @@ Update at the end of every work session (either machine).
 ## Done (2026-11-30, work PC)
 - Camera fix: html5-qrcode sets an inline `position:relative` on `#reader`, which collapsed it to 0 px (black viewfinder). `#reader` now uses `position:absolute !important`. The qrbox is 68% of the frame, matching the `.vf` corners. Needs a real-phone recheck.
 - Supervisor email rewritten from the old Power Automate template (exam info, pickup, attendance-app steps, rules, contact, signature). Per-session details are entered in an "Email details" form on the admin Links tab (localStorage `tr.emailDetails`, never in git).
-- "Draft email" opens a greeting picker: Estimado/Estimada and name-word chips clicked in order give e.g. "Estimado Prof. Juan Naranjo:". Choices are remembered per email (`tr.greetings`). Rooms with 2+ supervisors get ONE email to all of them, "Estimados profesores:", with each person's own link and reply-all coordination of pickup. "Copy text" is the fallback if a long mailto is truncated.
+- "Draft email" opens a greeting picker: Estimado/Estimada and name-word chips clicked in order give e.g. "Estimado Prof. Ana Pérez:". Choices are remembered per email (`tr.greetings`). Rooms with 2+ supervisors get ONE email to all of them, "Estimados profesores:", with each person's own link and reply-all coordination of pickup. "Copy text" is the fallback if a long mailto is truncated.
 
 ## Next
 - Work PC: deploy Apps Script per `docs/SETUP.md`, set `site/config.js`, then do a real-backend smoke test (own email as supervisor, scan own card).
