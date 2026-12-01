@@ -43,7 +43,7 @@ function mockCode(classroom, bucket) { return mockHash(classroom + '|' + bucket)
 function mockHandle(req) {
   var db = mockLoad();
   var A = req.action;
-  var adminActions = ['setup', 'listSupervisors', 'dashboard', 'report'];
+  var adminActions = ['setup', 'listSupervisors', 'dashboard', 'report', 'setRegistration'];
   var supActions = ['session', 'register', 'classroomStatus', 'selfCode'];
 
   if (adminActions.indexOf(A) >= 0) {
@@ -53,12 +53,18 @@ function mockHandle(req) {
       var sups = req.supervisors.map(function (p) {
         return { name: p.name, email: p.email, classroom: p.classroom, expected_students: Number(p.expected_students), token: mockRand(24) };
       });
-      mockSave({ students: req.students, supervisors: sups, registrations: [] });
+      mockSave({ students: req.students, supervisors: sups, registrations: [], closed_at: '' });
       return { ok: true, supervisors: sups };
     }
     if (!db) return mockErr('not_setup', 'El sistema no está configurado.');
     if (A === 'listSupervisors') return { ok: true, supervisors: db.supervisors };
-    if (A === 'dashboard') return { ok: true, classrooms: mockDash(db).classrooms, totals: mockDash(db).totals };
+    if (A === 'setRegistration') {
+      if (req.open) db.closed_at = '';
+      else if (!db.closed_at) db.closed_at = new Date().toISOString();
+      mockSave(db);
+      return { ok: true, closed_at: db.closed_at };
+    }
+    if (A === 'dashboard') return { ok: true, classrooms: mockDash(db).classrooms, totals: mockDash(db).totals, closed_at: db.closed_at || '' };
     return { ok: true, rows: buildReport(db.students, db.registrations) };
   }
 
@@ -67,6 +73,7 @@ function mockHandle(req) {
     var sup = db.supervisors.filter(function (s) { return s.token === req.token; })[0];
     if (!req.token || !sup) return mockErr('bad_token', 'Enlace de supervisor inválido.');
     var room = sup.classroom;
+    if (A !== 'register' && db.closed_at) return mockErr('closed', 'El registro de asistencia ha finalizado.');
     if (A === 'session') {
       return { ok: true,
         supervisor: { name: sup.name, classroom: room, expected_students: sup.expected_students },
@@ -86,13 +93,14 @@ function mockHandle(req) {
       var it = req.items[k];
       if (!it || !/^\d{9}$/.test(it.id) || ['scan', 'manual'].indexOf(it.method) < 0 || !it.client_id) return mockErr('bad_request', 'Elemento inválido en el lote.');
     }
-    var results = req.items.map(function (it) { return mockRegister(db, it, room, sup.name, it.method); });
+    var results = req.items.map(function (it) { return mockClosedItem(db, it) || mockRegister(db, it, room, sup.name, it.method); });
     mockSave(db);
     return { ok: true, results: results };
   }
 
   if (A === 'selfRegister') {
     if (!db) return mockErr('not_setup', 'El sistema no está configurado.');
+    if (db.closed_at) return mockErr('closed', 'El registro de asistencia ha finalizado.');
     if (typeof req.classroom !== 'string' || !/^\d{9}$/.test(req.id || '')) return mockErr('bad_request', 'Solicitud inválida.');
     var b0 = selfCodeBucket(Date.now());
     if (req.code !== mockCode(req.classroom, b0) && req.code !== mockCode(req.classroom, b0 - 1)) return mockErr('bad_code', 'El código QR expiró. Vuelve a escanear el QR del supervisor.');
@@ -101,6 +109,11 @@ function mockHandle(req) {
     return { ok: true, status: r.status, duplicate: r.duplicate, assigned_classroom: r.status === 'wrong_room' ? (db.students.filter(function (s) { return s.id === req.id; })[0] || {}).assigned_classroom : '' };
   }
   return mockErr('bad_request', 'Acción desconocida.');
+}
+
+// After close, only items scanned before it (offline queue) still count.
+function mockClosedItem(db, it) {
+  if (db.closed_at && !(Date.parse(it.client_ts) < Date.parse(db.closed_at))) return { client_id: it.client_id, id: it.id, status: 'closed', duplicate: false };
 }
 
 // Writes the registration unless duplicate; idempotent by client_id.

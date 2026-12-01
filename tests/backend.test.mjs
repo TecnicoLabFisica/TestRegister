@@ -41,7 +41,7 @@ function makeEnv() {
       insertSheet: (n) => (sheets[n] = fakeSheet()),
     }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = v; } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: (k) => { delete props[k]; } }) },
     Utilities: {
       getUuid: () => crypto.randomUUID(),
       computeHmacSha256Signature: (msg, key) => [...crypto.createHmac('sha256', key).update(msg).digest()].map((b) => (b > 127 ? b - 256 : b)),
@@ -201,4 +201,35 @@ test('setup grows the sheet past its default 1000 rows', () => {
   const res = env.call({ action: 'setup', adminKey: env.props.ADMIN_KEY, students: many, supervisors: sups });
   assert.equal(res.ok, true);
   assert.equal(env.call({ action: 'dashboard', adminKey: env.props.ADMIN_KEY }).totals.students, 1500);
+});
+
+test('setRegistration: closed gating, pre-close grace, reopen, setup clears', () => {
+  const e = setupEnv();
+  const t = e.tokens[0], adminKey = e.adminKey;
+  const code = e.call({ action: 'selfCode', token: t });
+  assert.equal(e.call({ action: 'dashboard', adminKey }).closed_at, '');
+  assert.equal(e.call({ action: 'setRegistration', adminKey: 'bad', open: false }).error, 'bad_admin_key');
+  const c = e.call({ action: 'setRegistration', adminKey, open: false });
+  assert.equal(c.ok, true);
+  assert.equal(e.call({ action: 'dashboard', adminKey }).closed_at, c.closed_at);
+  e.setNow(Date.parse('2026-06-01T11:00:00Z'));
+  assert.equal(e.call({ action: 'setRegistration', adminKey, open: false }).closed_at, c.closed_at); // keeps first value
+  for (const action of ['session', 'classroomStatus', 'selfCode']) {
+    assert.equal(e.call({ action, token: t }).error, 'closed', action);
+  }
+  assert.equal(e.call({ action: 'selfRegister', classroom: supA.classroom, code: code.code, id: inA[0].id }).error, 'closed');
+  const r = e.call({ action: 'register', token: t, items: [
+    { id: inA[0].id, method: 'scan', client_ts: '2026-06-01T09:59:00Z', client_id: 'p1' },
+    { id: inA[1].id, method: 'scan', client_ts: '2026-06-01T10:30:00Z', client_id: 'p2' },
+    { id: inA[2].id, method: 'scan', client_ts: 'garbage', client_id: 'p3' },
+  ] });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.results.map((x) => x.status), ['ok', 'closed', 'closed']);
+  assert.equal(e.call({ action: 'report', adminKey }).rows.filter((x) => x.status !== 'absent').length, 1);
+  assert.equal(e.call({ action: 'setRegistration', adminKey, open: true }).closed_at, '');
+  assert.equal(e.call({ action: 'session', token: t }).ok, true);
+  // setup clears the flag
+  e.call({ action: 'setRegistration', adminKey, open: false });
+  const s2 = e.call({ action: 'setup', adminKey, students, supervisors: [{ name: 'X', email: '', classroom: supA.classroom, expected_students: '5' }] });
+  assert.equal(e.call({ action: 'session', token: s2.supervisors[0].token }).ok, true);
 });

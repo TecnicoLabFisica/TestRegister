@@ -37,7 +37,7 @@ function fail(error, message) {
 
 function dispatch(req) {
   var a = req && req.action;
-  var admin = { setup: setup, listSupervisors: listSupervisors, dashboard: dashboard, report: report };
+  var admin = { setup: setup, listSupervisors: listSupervisors, dashboard: dashboard, report: report, setRegistration: setRegistration };
   var sup = { session: session, register: register, classroomStatus: classroomStatus, selfCode: selfCode };
   var has = function (o) { return Object.prototype.hasOwnProperty.call(o, a); };
   if (has(admin)) {
@@ -48,10 +48,19 @@ function dispatch(req) {
   if (has(sup)) {
     var s = readTab('supervisors').filter(function (x) { return x.token && x.token === req.token; })[0];
     if (!s) return fail('bad_token', 'Enlace no válido. Pida un enlace nuevo al administrador.');
+    if (a !== 'register' && closedAt()) return closedFail();
     return sup[a](req, s);
   }
-  if (a === 'selfRegister') return selfRegister(req);
+  if (a === 'selfRegister') return closedAt() ? closedFail() : selfRegister(req);
   return fail('bad_request', 'Solicitud no válida.');
+}
+
+function closedAt() {
+  return PropertiesService.getScriptProperties().getProperty('CLOSED_AT') || '';
+}
+
+function closedFail() {
+  return fail('closed', 'El registro de asistencia ha finalizado.');
 }
 
 function withLock(fn) {
@@ -129,7 +138,15 @@ function setup(req) {
   writeTab('students', students);
   writeTab('supervisors', sups);
   writeTab('registrations', []);
+  PropertiesService.getScriptProperties().deleteProperty('CLOSED_AT');
   return { ok: true, supervisors: sups.map(publicSupervisor) };
+}
+
+function setRegistration(req) {
+  var p = PropertiesService.getScriptProperties();
+  if (req.open) p.deleteProperty('CLOSED_AT');
+  else if (!closedAt()) p.setProperty('CLOSED_AT', new Date().toISOString());
+  return { ok: true, closed_at: closedAt() };
 }
 
 function listSupervisors() {
@@ -159,7 +176,7 @@ function dashboard() {
     if (r.status === 'unknown') { c.unknown++; t.unknown++; }
   });
   t.absent = students.filter(function (s) { return !first[s.id]; }).length;
-  return { ok: true, classrooms: order.map(function (c) { return rooms[c]; }), totals: t };
+  return { ok: true, classrooms: order.map(function (c) { return rooms[c]; }), totals: t, closed_at: closedAt() };
 }
 
 function report() {
@@ -196,9 +213,14 @@ function registerLocked(req, s, dir) {
   var regs = readTab('registrations');
   var byId = firstById(regs), byClient = {};
   regs.forEach(function (r) { if (r.client_id) byClient[r.client_id] = r; });
-  var now = new Date().toISOString(), rows = [], results = [];
+  var now = new Date().toISOString(), rows = [], results = [], closed = closedAt();
   req.items.forEach(function (it) {
     var id = String(it && it.id), cid = String(it && it.client_id || '');
+    // After close, only scans made before it (offline queue) still count.
+    if (closed && !(it && Date.parse(it.client_ts) < Date.parse(closed))) {
+      results.push({ client_id: cid, id: id, status: 'closed', duplicate: false });
+      return;
+    }
     if (cid && byClient[cid]) {
       results.push({ client_id: cid, id: byClient[cid].id, status: byClient[cid].status, duplicate: false });
       return;

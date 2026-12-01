@@ -2,6 +2,7 @@
 var ES = {
   errors: {
     bad_token: 'Este enlace no es válido o ya no está activo. Pide a la coordinación que te reenvíe tu enlace.',
+    closed: 'El registro de asistencia ha finalizado.',
     bad_code: 'El código QR expiró. Vuelve a escanear el QR del supervisor.',
     bad_request: 'La solicitud no es válida. Revisa el ID e inténtalo de nuevo.',
     not_setup: 'El sistema todavía no está configurado. Avisa a la coordinación.',

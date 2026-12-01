@@ -73,9 +73,11 @@ Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 6. AFTER EACH EXAM
 [ ] Ask supervisors to keep their link open until the badge reads synced, with no "pendiente" count.
     Scans still on a phone are lost at the next setup
+[ ] Admin page → Dashboard → End registration (after every phone shows synced). Links and the QR stop working; Reopen undoes it
 [ ] Admin page → Download CSV → save it in data/ (filter status = absent / wrong_room / unknown)
 
 7. WHEN BACKEND CODE CHANGES (Claude will tell you)
+[ ] Paste the new apps-script/Code.gs (adds End/Reopen registration) and redeploy as a New version
 [ ] Paste the new apps-script/*.gs files into the editor
 [ ] Deploy → Manage deployments → pencil → Version: New version → Deploy (the URL stays the same;
     do NOT use "New deployment", which creates a different URL)

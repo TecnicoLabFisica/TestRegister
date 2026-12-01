@@ -200,6 +200,26 @@ async function run(browser, scheme) {
   const [dl] = await Promise.all([p2.waitForEvent('download'), p2.click('#bCsv')]);
   const csv = fs.readFileSync(await dl.path(),'utf8');
   L('csv '+dl.suggestedFilename()+' lines '+csv.split('\n').length);
+  // end registration -> supervisor and check-in are closed, dashboard keeps counts, reopen restores
+  const CLOSED = 'El registro de asistencia ha finalizado.';
+  const supUrl = page.url();
+  await p2.click('#bEnd'); await p2.waitForSelector('.sheet-back.open .yes'); await p2.click('.sheet-back.open .yes');
+  await p2.waitForSelector('#endedPill:not(.hidden)');
+  L('ended: '+await txt(p2,'#endedPill')+' | btn='+await p2.innerText('#bEnd'));
+  assert.equal(await p2.innerText('#bEnd'), 'Reopen registration');
+  await p2.goto(supUrl); await p2.waitForSelector('#err:not(.hidden)');
+  assert((await txt(p2,'#err')).includes(CLOSED), 'supervisor closed text');
+  await p2.goto(url); await p2.fill('#idIn','202600015'); await p2.click('#go'); await p2.waitForSelector('#result.bad');
+  assert((await txt(p2,'#result')).includes(CLOSED), 'checkin closed text');
+  await p2.goto(base+'admin.html?api=mock'); await p2.click('#tabs [data-v=dash]'); await p2.waitForSelector('.crow');
+  L('kpis while closed: '+await txt(p2,'#kpis'));
+  await p2.waitForSelector('#endedPill:not(.hidden)');
+  await p2.click('#bEnd'); await p2.waitForSelector('.sheet-back.open .yes'); await p2.click('.sheet-back.open .yes');
+  await p2.waitForSelector('#endedPill.hidden', { state: 'attached' });
+  assert.equal(await p2.innerText('#bEnd'), 'End registration');
+  await p2.goto(supUrl); await p2.waitForSelector('#app:not(.hidden)');
+  L('reopened: supervisor page works');
+  await p2.goto(base+'admin.html?api=mock'); await p2.click('#tabs [data-v=dash]'); await p2.waitForSelector('.crow');
   await p2.click('#tabs [data-v=links]'); await p2.click('#bLoad'); await p2.waitForSelector('.sup-card');
   await p2.screenshot({path:`${S}/redesign-admin-links-${scheme}.png`});
   await ctx.close();
