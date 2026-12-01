@@ -217,14 +217,14 @@ const CASES = [ // all names/IDs come from tests/fixtures/students.csv (20260000
 async function scanRun(scheme, c) {
   const L = m => log.push(`[${scheme}/scan:${c.k}] ${m}`);
   // render the QR as a 640x480 JPEG, repeated as MJPEG frames
-  const tmp = await chromium.launch({ args: ['--no-sandbox'] });
+  const tmp = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   const qp = await tmp.newPage({ viewport: { width: 640, height: 480 } });
   await qp.setContent('<body style="margin:0;background:#fff"><div id=b style="width:640px;height:480px;display:flex;align-items:center;justify-content:center"></div></body>');
   await qp.addScriptTag({ content: QRLIB });
   await qp.evaluate(t => { const q = qrcode(0, 'L'); q.addData(t); q.make(); document.getElementById('b').innerHTML = q.createSvgTag({ cellSize: 7, margin: 4, scalable: false }); }, c.text);
   const jpg = await qp.screenshot({ type: 'jpeg', quality: 95 }); await tmp.close();
   const file = `${S}/fake-cam-${c.k}.mjpeg`; fs.writeFileSync(file, Buffer.concat(Array(10).fill(jpg)));
-  const browser = await chromium.launch({ args: ['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${file}`] });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${file}`] });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, permissions: ['camera'] });
   const page = await ctx.newPage(); hook(page);
   try {

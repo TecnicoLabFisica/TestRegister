@@ -52,6 +52,10 @@ test('parseCardQr: bare ID, enrollment format, name format, garbage', () => {
   assert.deepEqual(c.parseCardQr('nombre: Demo Perez - cedula: 0000000000'), { name: 'Demo Perez' });
   // the name format wins even when another 9-digit run is present
   assert.deepEqual(c.parseCardQr('Nombre: DEMO PEREZ - Cédula: 0000000000 202600001'), { name: 'DEMO PEREZ' });
+  // UTF-8 read as Latin-1 by the decoder is repaired
+  const latin1 = (s) => Buffer.from(s, 'utf8').toString('latin1');
+  assert.deepEqual(c.parseCardQr(latin1('Nombre: PEÑA NÚÑEZ ANA - Cédula: 0000000000')), { name: 'PEÑA NÚÑEZ ANA' });
+  assert.deepEqual(c.parseCardQr('Nombre: PEÑA ANA - Cédula: 0000000000'), { name: 'PEÑA ANA' });
   assert.equal(c.parseCardQr('hello world'), null);
   assert.equal(c.parseCardQr(''), null);
 });

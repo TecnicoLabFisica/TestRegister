@@ -57,15 +57,22 @@ Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 
 5. BEFORE EACH EXAM
 [ ] Put the new CSVs in data/ and validate and upload them in the admin page
-    (WARNING: setup replaces everything and clears previous registrations. Download the old CSV first!)
+    (WARNING: setup replaces everything and clears previous registrations. Download the old CSV first!
+     The Sheet needs no manual clearing. Setup also issues new supervisor links: the old ones stop working,
+     and they never expire otherwise.)
 [x] (once per machine) Thunderbird → Settings → General → Config Editor… → mail.default_send_format = 2 (Only HTML),
     otherwise Thunderbird cuts long lines at 72 characters and the email arrives chopped (done on the work PC)
 [ ] Admin page → Links → fill "Email details" (exam, subject, date, hours, pickup, signature, WhatsApp); saved in this browser only
 [ ] Click "Draft email" per room, pick Estimado/Estimada and the name words, Open draft (review and send in Thunderbird)
     and/or print the link sheet as a backup. If the draft body looks cut off, use "Copy text" and paste it instead
+[ ] (once) Test a GROUP draft (a room with 3-4 supervisors, e.g. your own email several times in a test CSV):
+    it is the longest mailto. Check that every link and the signature reach Thunderbird
+[ ] (once) Scan a card with the "Nombre: ... - Cédula: ..." QR whose name has Ñ or an accent → it must find the student
 [ ] Ask supervisors to open their link once beforehand, on Wi-Fi, so the roster gets cached on their phone
 
 6. AFTER EACH EXAM
+[ ] Ask supervisors to keep their link open until the badge reads synced, with no "pendiente" count.
+    Scans still on a phone are lost at the next setup
 [ ] Admin page → Download CSV → save it in data/ (filter status = absent / wrong_room / unknown)
 
 7. WHEN BACKEND CODE CHANGES (Claude will tell you)

@@ -41,8 +41,11 @@ test('group body: every link, plural greeting, coordination line', () => {
   assert.ok(b.startsWith('Estimados profesores:'));
   assert.ok(b.includes('Prof. Demo Uno: https://example.test/supervisor.html?t=AAA'));
   assert.ok(b.includes('Prof. Demo Dos: https://example.test/supervisor.html?t=BBB'));
-  assert.ok(b.includes('basta con que al menos dos profesores'));
+  assert.ok(b.includes('Basta con que uno de los dos')); // 2 supervisors
+  assert.ok(!b.includes('al menos dos'));
   assert.ok(b.includes('respondan a todos en este correo para coordinar'));
+  const three = ES.email.body({ ...group, people: [...group.people, { prof: 'Prof. Demo Tres', link: 'https://example.test/supervisor.html?t=CCC' }] });
+  assert.ok(three.includes('basta con que al menos dos profesores'));
   assert.ok(b.includes('Supervisores asignados: 2'));
   assert.ok(!b.includes('usted'));
   assert.ok(!/undefined|null|NaN/.test(b));

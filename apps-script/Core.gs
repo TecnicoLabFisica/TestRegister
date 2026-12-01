@@ -53,7 +53,9 @@ function extractId(text) {
 // digit run in its date cannot be read as an ID.
 function parseCardQr(text) {
   var t = String(text);
-  var m = /Nombre:\s*(.+?)\s*-\s*C[ée]dula/i.exec(t);
+  // UTF-8 bytes decoded as Latin-1 ("CÃ©dula", "PEÃ‘A"): re-decode. Correct text throws and is kept.
+  try { t = decodeURIComponent(escape(t)); } catch (e) {}
+  var m = /Nombre:\s*(.+?)\s*-\s*C\S{1,3}dula/i.exec(t);
   if (m) return { name: m[1] };
   var id = extractId(t);
   return id ? { id: id } : null;

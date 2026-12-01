@@ -26,9 +26,12 @@ Update at the end of every work session (either machine).
 
 - Card QR: three formats accepted (`parseCardQr` in core.js): a bare 9-digit ID; an enrollment QR whose text starts with the ID followed by `/NAME/...`; and an identity-query QR (`Nombre: NAME - Cédula: ... - Fecha de Consulta: ...`) that has no student ID and is matched to the roster by name (`findIdsByName`: case, accent and word-order insensitive). Every scan now opens a "¿Registrar a {nombre}?" confirm sheet. Unrecognised QRs show a toast instead of doing nothing. The decoder uses the native BarcodeDetector when available. The smoke script tests all formats end-to-end with a Chromium fake camera (MJPEG).
 
+- `/code-review` of 16b97d5 + 98cf5c3 (10 findings). Fixed: identity-query QR text decoded as Latin-1 ("CÃ©dula", "PEÃ‘A") is re-decoded in `parseCardQr`; two-supervisor rooms get "uno de los dos" pickup wording; the ambiguous-name sheet points to the ID field (Lista only shows this room); smoke scan runs honour `CHROMIUM_PATH`.
+  Deliberately not fixed (nits / low risk): word-order name fallback could match a different person with the same words (the supervisor still confirms); email details persist between exams (the admin reviews every draft); a co-supervisor with no email is left out of the group email; greeting picker doesn't remember group gender; a few Spanish email strings (greetings, "Prof.", default place) live in admin.js, not i18n-es.js; smoke asserts throw instead of collecting into `errs`.
+
 ## Next
-- Work PC: deploy Apps Script per `docs/SETUP.md`, set `site/config.js`, then do a real-backend smoke test (own email as supervisor, scan own card).
-- Untested so far: real camera scanning after the 2026-11-30 fix, long mailto bodies in Thunderbird (truncation?), the print layout, real Apps Script behaviour (setNumberFormat, display values, quotas, lock contention under a burst of self check-ins).
+- Real-backend test done 2026-11-30 (TODO-USER section 4).
+- Still untested: the GROUP mailto (longest URL) in Thunderbird, and an identity-query card whose name has Ñ or accents (TODO-USER section 5). Also real Apps Script behaviour under a burst of self check-ins.
 - Optional: ponytail-review (over-engineering pass).
 
 ## Gotchas

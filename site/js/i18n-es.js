@@ -57,7 +57,7 @@ var ES = {
     nameNotFoundTitle: 'No encontrado',
     nameNotFound: function (name) { return name + ' no está en la lista del examen. Búscalo en «Lista» o escribe su ID.'; },
     nameAmbiguousTitle: 'Varios estudiantes',
-    nameAmbiguous: 'Varios estudiantes con ese nombre. Búscalo en «Lista».',
+    nameAmbiguous: 'Varios estudiantes con ese nombre. Escribe su ID en el campo de abajo.',
     understood: 'Entendido',
     registerWhoMsg: function (id) { return 'ID ' + id + '. Se registrará como ingreso manual.'; },
     wrongRoomTitle: 'Aula distinta',
@@ -127,7 +127,9 @@ var ES = {
       L.push('• Estudiantes: ' + d.n + '.');
       if (g) L.push('• Supervisores asignados: ' + d.people.length + '.');
       L.push('• Retiro de pruebas: ' + (g
-        ? 'las pruebas se retiran en ' + x.pickupPlace + ' hasta las ' + x.pickupBy + '. Al ser un grupo numeroso de supervisores, no es necesario que todos acudan: basta con que al menos dos profesores se ofrezcan a retirar las pruebas y a devolverlas una vez finalizada la prueba. Agradeceré que quienes puedan hacerlo respondan a todos en este correo para coordinar.'
+        ? 'las pruebas se retiran en ' + x.pickupPlace + ' hasta las ' + x.pickupBy + '. ' + (d.people.length > 2
+          ? 'Al ser un grupo numeroso de supervisores, no es necesario que todos acudan: basta con que al menos dos profesores se ofrezcan a retirar las pruebas y a devolverlas una vez finalizada la prueba. Agradeceré que quienes puedan hacerlo respondan a todos en este correo para coordinar.'
+          : 'Basta con que uno de los dos las retire y, al finalizar, las devuelva en el mismo lugar. Agradeceré que respondan a todos en este correo para coordinar quién lo hará.')
         : 'retire las pruebas en ' + x.pickupPlace + ' hasta las ' + x.pickupBy + ' y, al finalizar, devuélvalas en el mismo lugar.'), '');
       L.push('REGISTRO DE ASISTENCIA');
       L.push('La asistencia se registra desde el teléfono, sin papel.', '');
