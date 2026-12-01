@@ -3,27 +3,27 @@ TestRegister: your to-do list
 Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 
 0. NEXT ON THE WORK PC (added 2026-11-30)
-[ ] git pull
-[ ] Backend update (adds Start/End/Reopen registration): open the Sheet → Extensions → Apps Script → replace all of
+[x] git pull
+[x] Backend update (adds Start/End/Reopen registration): open the Sheet → Extensions → Apps Script → replace all of
     Code.gs with apps-script/Code.gs → Save → Deploy → Manage deployments → pencil → Version: New version → Deploy
     (Core.gs changed too, but the backend doesn't use the changed part; pasting it as well is harmless)
     Do this right after git pull, and NOT during an exam: after it, your current setup shows "not started"
     (supervisor links stop scanning) until you click "Start registration". Until you redeploy, the dashboard
     button is stuck on "Start registration" and does nothing.
-[ ] Test Start registration: after the redeploy (or a new setup) your supervisor link on the phone says
+[x] Test Start registration: after the redeploy (or a new setup) your supervisor link on the phone says
     "El registro de asistencia aún no ha comenzado..." → admin page → Dashboard → "Start registration" → confirm
     → reload the link → it works
-[ ] Test early caching: run a new setup (not started) → open your supervisor link on the phone once (shows "aún no
+[x] Test early caching: run a new setup (not started) → open your supervisor link on the phone once (shows "aún no
     ha comenzado") → Start registration → turn on airplane mode → reload the link → the scanner still opens
     → register an ID ("pendiente") → airplane mode off → the badge clears
-[ ] Test End registration: admin page → Dashboard → "End registration" → confirm → the badge "Registration ended HH:MM" shows
+[x] Test End registration: admin page → Dashboard → "End registration" → confirm → the badge "Registration ended HH:MM" shows
     → open your supervisor link on the phone → it says "El registro de asistencia ha finalizado."
     → the dashboard counts and "Download CSV" still work → "Reopen registration" → your link works again
-[ ] Test a GROUP email draft: a test supervisors CSV with 3-4 rows on the SAME classroom (your own email each time)
+[x] Test a GROUP email draft: a test supervisors CSV with 3-4 rows on the SAME classroom (your own email each time)
     → setup → Links → "Draft email" → check that Thunderbird gets every link, the pickup paragraph and the signature
     (if cut off, use "Copy text" and tell Claude)
-[ ] If you can find one: scan a card with the "Nombre: ... - Cédula: ..." QR whose name has Ñ or an accent → it finds the student
-[ ] Set Thunderbird as the default mail app (section 2) if "Draft email" doesn't open it
+[x] If you can find one: scan a card with the "Nombre: ... - Cédula: ..." QR whose name has Ñ or an accent → it finds the student
+[x] Set Thunderbird as the default mail app (section 2) if "Draft email" doesn't open it
 [ ] Tell Claude what failed or looked odd, then tick these boxes
 
 1. GITHUB (any machine)
