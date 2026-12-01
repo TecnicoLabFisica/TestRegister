@@ -4,9 +4,12 @@ Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 
 0. NEXT ON THE WORK PC (added 2026-11-30)
 [ ] git pull
-[ ] Backend update (adds End/Reopen registration): open the Sheet → Extensions → Apps Script → replace all of
+[ ] Backend update (adds Start/End/Reopen registration): open the Sheet → Extensions → Apps Script → replace all of
     Code.gs with apps-script/Code.gs → Save → Deploy → Manage deployments → pencil → Version: New version → Deploy
     (Core.gs changed too, but the backend doesn't use the changed part; pasting it as well is harmless)
+[ ] Test Start registration: after the redeploy (or a new setup) your supervisor link on the phone says
+    "El registro de asistencia aún no ha comenzado..." → admin page → Dashboard → "Start registration" → confirm
+    → reload the link → it works
 [ ] Test End registration: admin page → Dashboard → "End registration" → confirm → the badge "Registration ended HH:MM" shows
     → open your supervisor link on the phone → it says "El registro de asistencia ha finalizado."
     → the dashboard counts and "Download CSV" still work → "Reopen registration" → your link works again

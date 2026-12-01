@@ -8,6 +8,7 @@ Every call is `POST <APPS_SCRIPT_URL>` with `Content-Type: text/plain` and body 
 - Failure: `{ ok: false, error: "<code>", message: "<Spanish, user-displayable>" }`. Error codes:
   - `bad_admin_key`
   - `bad_token`
+  - `not_started` (registration has not been started yet; `setup` leaves it not started until `setRegistration open:true`)
   - `closed` (registration was ended by the admin; see `setRegistration`)
   - `bad_code` (the self-check-in code has expired or is invalid)
   - `bad_request`
@@ -36,8 +37,8 @@ Every call is `POST <APPS_SCRIPT_URL>` with `Content-Type: text/plain` and body 
 |---|---|---|
 | `setup` | `students[]`, `supervisors[]` (without tokens) | `{supervisors[]}` with tokens. **Replaces** all data and clears registrations. |
 | `listSupervisors` | | `{supervisors[]}` |
-| `dashboard` | | `{classrooms:[{classroom, expected, registered, wrong_room, unknown, supervisors:[names]}], totals:{students, registered, wrong_room, unknown, absent}, closed_at}`. `closed_at` is an ISO timestamp, or `''` while registration is open. |
-| `setRegistration` | `open: bool` | `{closed_at}`. `open:false` stores the close time (script property `CLOSED_AT`; an existing value is kept); `open:true` clears it. While closed, `session`, `classroomStatus`, `selfCode` and `selfRegister` fail with `closed`. `register` still answers `ok`, but only items whose `client_ts` is strictly before `closed_at` are processed (offline scans made before the end); any other item gets `{client_id, id, status:'closed', duplicate:false}` and is not stored. `setup` clears the flag. |
+| `dashboard` | | `{classrooms:[{classroom, expected, registered, wrong_room, unknown, supervisors:[names]}], totals:{students, registered, wrong_room, unknown, absent}, started_at, closed_at}`. `started_at` is an ISO timestamp, or `''` while not started. `closed_at` is an ISO timestamp, or `''` while registration is open. |
+| `setRegistration` | `open: bool` | `{started_at, closed_at}`. `open:true` is Start and Reopen: it sets `STARTED_AT` if missing (an existing value is kept) and clears `CLOSED_AT`. `open:false` stores the close time (script property `CLOSED_AT`; an existing value is kept). While not started, every supervisor action (including `register`) and `selfRegister` fail with `not_started`. While closed, `session`, `classroomStatus`, `selfCode` and `selfRegister` fail with `closed`. `register` still answers `ok`, but only items whose `client_ts` is strictly before `closed_at` are processed (offline scans made before the end); any other item gets `{client_id, id, status:'closed', duplicate:false}` and is not stored. `setup` clears both flags, so registration is not started again. |
 | `report` | | `{rows}`: the output of `buildReport(students, registrations)` from core.js |
 
 ## Supervisor actions (each needs `token`)

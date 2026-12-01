@@ -1,6 +1,6 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var closedAt = '', students = null, supervisors = null, links = [], dash = null, rows = [], dashLoaded = false, lastAt = 0, open = {};
+  var startedAt = '', closedAt = '', students = null, supervisors = null, links = [], dash = null, rows = [], dashLoaded = false, lastAt = 0, open = {};
   var KEY = 'tr_admin_key', TKEY = 'tr_admin_tab';
 
   $('mode').classList.toggle('hidden', !IS_MOCK);
@@ -352,11 +352,12 @@
       if (!v[0].ok) return fail(v[0]);
       if (!v[1].ok) return fail(v[1]);
       dashLoaded = true; lastAt = Date.now();
-      closedAt = v[0].closed_at || '';
-      $('bEnd').textContent = closedAt ? 'Reopen registration' : 'End registration';
-      $('bEnd').classList.toggle('bad', !closedAt);
-      $('endedPill').textContent = 'Registration ended ' + hhmm(closedAt);
-      $('endedPill').classList.toggle('hidden', !closedAt);
+      startedAt = v[0].started_at || ''; closedAt = v[0].closed_at || '';
+      $('bEnd').textContent = !startedAt ? 'Start registration' : closedAt ? 'Reopen registration' : 'End registration';
+      $('bEnd').classList.toggle('primary', !startedAt);
+      $('bEnd').classList.toggle('bad', !!startedAt && !closedAt);
+      $('endedPill').textContent = !startedAt ? 'Registration not started' : 'Registration ended ' + hhmm(closedAt);
+      $('endedPill').classList.toggle('hidden', !!startedAt && !closedAt);
       dash = { classrooms: v[0].classrooms, sort: dash ? dash.sort : 'name' }; rows = v[1].rows;
       KPI.forEach(function (k) { UI.countUp($('k-' + k[0]), v[0].totals[k[0]]); });
       renderRooms(); renderSearch(); tickUpd();
@@ -373,14 +374,14 @@
 
   $('bEnd').onclick = function () {
     if (needKey()) return;
-    var reopen = !!closedAt;
-    UI.sheet({ icon: 'warn', kind: reopen ? 'info' : 'bad', title: reopen ? 'Reopen registration?' : 'End registration?',
-      msg: reopen ? 'Supervisor links and the self-check-in QR work again.' : 'Supervisor links and the self-check-in QR stop working. All data stays. You can reopen.',
-      yes: reopen ? 'Reopen' : 'End registration', yesKind: reopen ? 'primary' : 'bad', no: 'Cancel' }).then(function (yes) {
+    var start = !startedAt, reopen = !!startedAt && !!closedAt, opening = start || reopen;
+    UI.sheet({ icon: 'warn', kind: opening ? 'info' : 'bad', title: start ? 'Start registration?' : reopen ? 'Reopen registration?' : 'End registration?',
+      msg: start ? 'Supervisor links and the self-check-in QR start working.' : reopen ? 'Supervisor links and the self-check-in QR work again.' : 'Supervisor links and the self-check-in QR stop working. All data stays. You can reopen.',
+      yes: start ? 'Start registration' : reopen ? 'Reopen' : 'End registration', yesKind: opening ? 'primary' : 'bad', no: 'Cancel' }).then(function (yes) {
       if (!yes) return;
-      api('setRegistration', { adminKey: key(), open: reopen }).then(function (res) {
+      api('setRegistration', { adminKey: key(), open: opening }).then(function (res) {
         if (!res.ok) return fail(res);
-        UI.toast('ok', reopen ? 'Registration reopened' : 'Registration ended');
+        UI.toast('ok', start ? 'Registration started' : reopen ? 'Registration reopened' : 'Registration ended');
         loadDash();
       }, netFail);
     });

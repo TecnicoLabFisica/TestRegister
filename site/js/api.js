@@ -53,18 +53,18 @@ function mockHandle(req) {
       var sups = req.supervisors.map(function (p) {
         return { name: p.name, email: p.email, classroom: p.classroom, expected_students: Number(p.expected_students), token: mockRand(24) };
       });
-      mockSave({ students: req.students, supervisors: sups, registrations: [], closed_at: '' });
+      mockSave({ students: req.students, supervisors: sups, registrations: [], started_at: '', closed_at: '' });
       return { ok: true, supervisors: sups };
     }
     if (!db) return mockErr('not_setup', 'El sistema no está configurado.');
     if (A === 'listSupervisors') return { ok: true, supervisors: db.supervisors };
     if (A === 'setRegistration') {
-      if (req.open) db.closed_at = '';
+      if (req.open) { if (!db.started_at) db.started_at = new Date().toISOString(); db.closed_at = ''; }
       else if (!db.closed_at) db.closed_at = new Date().toISOString();
       mockSave(db);
-      return { ok: true, closed_at: db.closed_at };
+      return { ok: true, started_at: db.started_at || '', closed_at: db.closed_at };
     }
-    if (A === 'dashboard') return { ok: true, classrooms: mockDash(db).classrooms, totals: mockDash(db).totals, closed_at: db.closed_at || '' };
+    if (A === 'dashboard') return { ok: true, classrooms: mockDash(db).classrooms, totals: mockDash(db).totals, started_at: db.started_at || '', closed_at: db.closed_at || '' };
     return { ok: true, rows: buildReport(db.students, db.registrations) };
   }
 
@@ -73,6 +73,7 @@ function mockHandle(req) {
     var sup = db.supervisors.filter(function (s) { return s.token === req.token; })[0];
     if (!req.token || !sup) return mockErr('bad_token', 'Enlace de supervisor inválido.');
     var room = sup.classroom;
+    if (!db.started_at) return mockErr('not_started', 'El registro de asistencia aún no ha comenzado.');
     if (A !== 'register' && db.closed_at) return mockErr('closed', 'El registro de asistencia ha finalizado.');
     if (A === 'session') {
       return { ok: true,
@@ -100,6 +101,7 @@ function mockHandle(req) {
 
   if (A === 'selfRegister') {
     if (!db) return mockErr('not_setup', 'El sistema no está configurado.');
+    if (!db.started_at) return mockErr('not_started', 'El registro de asistencia aún no ha comenzado.');
     if (db.closed_at) return mockErr('closed', 'El registro de asistencia ha finalizado.');
     if (typeof req.classroom !== 'string' || !/^\d{9}$/.test(req.id || '')) return mockErr('bad_request', 'Solicitud inválida.');
     var b0 = selfCodeBucket(Date.now());

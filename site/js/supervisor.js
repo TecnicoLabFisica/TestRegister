@@ -182,7 +182,7 @@
   function refreshStatus() {
     return api('classroomStatus', { token: token }).then(function (res) {
       online = true;
-      if (res.ok) serverRegs = res.registrations; else if (res.error === 'bad_token' || res.error === 'closed') fail(S.title, errText(res));
+      if (res.ok) serverRegs = res.registrations; else if (res.error === 'bad_token' || res.error === 'closed' || res.error === 'not_started') fail(S.title, errText(res));
       render();
     }, function () { online = false; render(); });
   }

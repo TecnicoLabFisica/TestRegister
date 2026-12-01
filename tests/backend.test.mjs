@@ -56,11 +56,12 @@ function makeEnv() {
   return { ctx, call, logs, props, sheets, setNow: (t) => { now = t; } };
 }
 
-function setupEnv() {
+function setupEnv(start = true) {
   const env = makeEnv();
   env.ctx.initSecrets();
   const adminKey = env.props.ADMIN_KEY;
   const res = env.call({ action: 'setup', adminKey, students, supervisors: supervisors.map(({ name, email, classroom, expected_students }) => ({ name, email, classroom, expected_students })) });
+  if (start) env.call({ action: 'setRegistration', adminKey, open: true });
   return { ...env, adminKey, tokens: res.supervisors.map((s) => s.token), sups: res.supervisors, setupRes: res };
 }
 
@@ -231,5 +232,21 @@ test('setRegistration: closed gating, pre-close grace, reopen, setup clears', ()
   // setup clears the flag
   e.call({ action: 'setRegistration', adminKey, open: false });
   const s2 = e.call({ action: 'setup', adminKey, students, supervisors: [{ name: 'X', email: '', classroom: supA.classroom, expected_students: '5' }] });
-  assert.equal(e.call({ action: 'session', token: s2.supervisors[0].token }).ok, true);
+  assert.equal(e.call({ action: 'session', token: s2.supervisors[0].token }).error, 'not_started');
+  assert.equal(e.call({ action: 'dashboard', adminKey }).closed_at, '');
+});
+
+test('not started: gated until setRegistration open:true; setup resets', () => {
+  const e = setupEnv(false), adminKey = e.adminKey, t = e.tokens[0];
+  for (const action of ['session', 'classroomStatus', 'selfCode']) assert.equal(e.call({ action, token: t }).error, 'not_started', action);
+  const item = { id: inA[0].id, method: 'scan', client_ts: '2026-06-01T09:59:00Z', client_id: 'n1' };
+  assert.equal(e.call({ action: 'register', token: t, items: [item] }).error, 'not_started');
+  assert.equal(e.call({ action: 'selfRegister', classroom: supA.classroom, code: 'x', id: inA[0].id }).error, 'not_started');
+  assert.equal(e.call({ action: 'dashboard', adminKey }).started_at, '');
+  const s = e.call({ action: 'setRegistration', adminKey, open: true });
+  assert.ok(s.started_at && s.closed_at === '');
+  assert.equal(e.call({ action: 'dashboard', adminKey }).started_at, s.started_at);
+  assert.equal(e.call({ action: 'session', token: t }).ok, true);
+  e.call({ action: 'setup', adminKey, students, supervisors: [{ name: 'X', email: '', classroom: supA.classroom, expected_students: '5' }] });
+  assert.equal(e.call({ action: 'dashboard', adminKey }).started_at, '');
 });

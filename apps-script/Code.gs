@@ -48,11 +48,20 @@ function dispatch(req) {
   if (has(sup)) {
     var s = readTab('supervisors').filter(function (x) { return x.token && x.token === req.token; })[0];
     if (!s) return fail('bad_token', 'Enlace no válido. Pida un enlace nuevo al administrador.');
+    if (!startedAt()) return notStartedFail();
     if (a !== 'register' && closedAt()) return closedFail();
     return sup[a](req, s);
   }
-  if (a === 'selfRegister') return closedAt() ? closedFail() : selfRegister(req);
+  if (a === 'selfRegister') return !startedAt() ? notStartedFail() : closedAt() ? closedFail() : selfRegister(req);
   return fail('bad_request', 'Solicitud no válida.');
+}
+
+function startedAt() {
+  return PropertiesService.getScriptProperties().getProperty('STARTED_AT') || '';
+}
+
+function notStartedFail() {
+  return fail('not_started', 'El registro de asistencia aún no ha comenzado.');
 }
 
 function closedAt() {
@@ -139,14 +148,17 @@ function setup(req) {
   writeTab('supervisors', sups);
   writeTab('registrations', []);
   PropertiesService.getScriptProperties().deleteProperty('CLOSED_AT');
+  PropertiesService.getScriptProperties().deleteProperty('STARTED_AT');
   return { ok: true, supervisors: sups.map(publicSupervisor) };
 }
 
 function setRegistration(req) {
   var p = PropertiesService.getScriptProperties();
-  if (req.open) p.deleteProperty('CLOSED_AT');
-  else if (!closedAt()) p.setProperty('CLOSED_AT', new Date().toISOString());
-  return { ok: true, closed_at: closedAt() };
+  if (req.open) {
+    if (!startedAt()) p.setProperty('STARTED_AT', new Date().toISOString());
+    p.deleteProperty('CLOSED_AT');
+  } else if (!closedAt()) p.setProperty('CLOSED_AT', new Date().toISOString());
+  return { ok: true, started_at: startedAt(), closed_at: closedAt() };
 }
 
 function listSupervisors() {
@@ -176,7 +188,7 @@ function dashboard() {
     if (r.status === 'unknown') { c.unknown++; t.unknown++; }
   });
   t.absent = students.filter(function (s) { return !first[s.id]; }).length;
-  return { ok: true, classrooms: order.map(function (c) { return rooms[c]; }), totals: t, closed_at: closedAt() };
+  return { ok: true, classrooms: order.map(function (c) { return rooms[c]; }), totals: t, started_at: startedAt(), closed_at: closedAt() };
 }
 
 function report() {

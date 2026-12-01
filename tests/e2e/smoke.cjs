@@ -80,6 +80,17 @@ async function run(browser, scheme) {
   L('admin(390) hscroll '+await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
   const link = await page.locator('.sup-card a.linktxt').first().getAttribute('href');
 
+  // not started: supervisor link shows the notice until the admin clicks Start
+  const pa = await ctx.newPage(); hook(pa);
+  await pa.goto(link); await pa.waitForSelector('#err:not(.hidden)');
+  assert((await txt(pa,'#err')).includes('aún no ha comenzado'), 'supervisor not-started text');
+  await pa.goto(base+'admin.html?api=mock'); await pa.click('#tabs [data-v=dash]'); await pa.waitForSelector('.crow');
+  assert.equal(await pa.innerText('#bEnd'), 'Start registration');
+  assert.equal(await txt(pa,'#endedPill'), 'Registration not started');
+  await pa.click('#bEnd'); await pa.waitForSelector('.sheet-back.open .yes'); await pa.click('.sheet-back.open .yes');
+  await pa.waitForSelector('#endedPill.hidden', { state: 'attached' });
+  assert.equal(await pa.innerText('#bEnd'), 'End registration');
+  await pa.close();
   await page.goto(link);
   await page.waitForSelector('#app:not(.hidden)');
   L('hdr: '+await txt(page,'.top')+' tab='+await page.evaluate(()=>localStorage.tr_sup_tab));
@@ -254,6 +265,10 @@ async function scanRun(scheme, c) {
     await page.waitForSelector('#roomsW:not(.hidden)'); await page.click('#bSetup');
     await page.waitForSelector('.sheet-back.open .yes'); await page.click('.sheet-back.open .yes');
     await page.waitForSelector('.sup-card');
+    await page.click('#tabs [data-v=dash]'); await page.waitForSelector('.crow');
+    await page.click('#bEnd'); await page.waitForSelector('.sheet-back.open .yes'); await page.click('.sheet-back.open .yes');
+    await page.waitForSelector('#endedPill.hidden', { state: 'attached' });
+    await page.click('#tabs [data-v=links]'); await page.waitForSelector('.sup-card');
     await page.goto(await page.locator('.sup-card a.linktxt').first().getAttribute('href'));
     await page.waitForSelector('#app:not(.hidden)');
     await page.click('#bScan');

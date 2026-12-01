@@ -3,6 +3,7 @@ var ES = {
   errors: {
     bad_token: 'Este enlace no es válido o ya no está activo. Pide a la coordinación que te reenvíe tu enlace.',
     closed: 'El registro de asistencia ha finalizado.',
+    not_started: 'El registro de asistencia aún no ha comenzado. Vuelva a abrir o recargue este enlace al inicio de la prueba.',
     bad_code: 'El código QR expiró. Vuelve a escanear el QR del supervisor.',
     bad_request: 'La solicitud no es válida. Revisa el ID e inténtalo de nuevo.',
     not_setup: 'El sistema todavía no está configurado. Avisa a la coordinación.',
@@ -140,6 +141,7 @@ var ES = {
       } else {
         L.push('Su enlace personal (no lo comparta):', d.people[0].link, '');
       }
+      L.push('El enlace se activará al inicio de la prueba; si ' + v('lo abre antes, verá', 'lo abren antes, verán') + ' un aviso de que el registro aún no ha comenzado.', '');
       L.push('1. ' + v('Ábralo', 'Ábranlo') + ' en su teléfono y ' + v('permita', 'permitan') + ' el acceso a la cámara.');
       L.push('2. ' + v('Toque', 'Toquen') + ' «' + sup.scan + '», ' + v('apunte', 'apunten') + ' al código QR del carnet de cada estudiante y ' + v('verifique', 'verifiquen') + ' que la foto del carnet corresponda al estudiante.');
       L.push('3. Si un carnet no se puede escanear, ' + v('escriba', 'escriban') + ' los 9 dígitos en el campo «' + sup.idLabel + '» que está debajo de la cámara.');
