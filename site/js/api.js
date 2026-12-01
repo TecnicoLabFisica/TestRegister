@@ -73,10 +73,10 @@ function mockHandle(req) {
     var sup = db.supervisors.filter(function (s) { return s.token === req.token; })[0];
     if (!req.token || !sup) return mockErr('bad_token', 'Enlace de supervisor inválido.');
     var room = sup.classroom;
-    if (!db.started_at) return mockErr('not_started', 'El registro de asistencia aún no ha comenzado.');
+    if (A !== 'session' && !db.started_at) return mockErr('not_started', 'El registro de asistencia aún no ha comenzado.');
     if (A !== 'register' && db.closed_at) return mockErr('closed', 'El registro de asistencia ha finalizado.');
     if (A === 'session') {
-      return { ok: true,
+      return { ok: true, started: !!db.started_at,
         supervisor: { name: sup.name, classroom: room, expected_students: sup.expected_students },
         coSupervisors: db.supervisors.filter(function (s) { return s.classroom === room && s.token !== sup.token; }).map(function (s) { return s.name; }),
         directory: buildDirectory(db.students) };

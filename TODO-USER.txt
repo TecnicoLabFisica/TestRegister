@@ -7,9 +7,15 @@ Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 [ ] Backend update (adds Start/End/Reopen registration): open the Sheet → Extensions → Apps Script → replace all of
     Code.gs with apps-script/Code.gs → Save → Deploy → Manage deployments → pencil → Version: New version → Deploy
     (Core.gs changed too, but the backend doesn't use the changed part; pasting it as well is harmless)
+    Do this right after git pull, and NOT during an exam: after it, your current setup shows "not started"
+    (supervisor links stop scanning) until you click "Start registration". Until you redeploy, the dashboard
+    button is stuck on "Start registration" and does nothing.
 [ ] Test Start registration: after the redeploy (or a new setup) your supervisor link on the phone says
     "El registro de asistencia aún no ha comenzado..." → admin page → Dashboard → "Start registration" → confirm
     → reload the link → it works
+[ ] Test early caching: run a new setup (not started) → open your supervisor link on the phone once (shows "aún no
+    ha comenzado") → Start registration → turn on airplane mode → reload the link → the scanner still opens
+    → register an ID ("pendiente") → airplane mode off → the badge clears
 [ ] Test End registration: admin page → Dashboard → "End registration" → confirm → the badge "Registration ended HH:MM" shows
     → open your supervisor link on the phone → it says "El registro de asistencia ha finalizado."
     → the dashboard counts and "Download CSV" still work → "Reopen registration" → your link works again
@@ -84,6 +90,8 @@ Tick a box by changing [ ] to [x]. Details for steps 2-3 are in docs/SETUP.md.
 [ ] Click "Draft email" per room, pick Estimado/Estimada and the name words, Open draft (review and send in Thunderbird)
     and/or print the link sheet as a backup. If the draft body looks cut off, use "Copy text" and paste it instead
 [ ] Ask supervisors to open their link once beforehand, on Wi-Fi, so the roster gets cached on their phone
+    (the email already says so; until you start, the link shows "aún no ha comenzado", which is expected)
+[ ] Right before the exam begins: admin page → Dashboard → "Start registration" → confirm
 
 6. AFTER EACH EXAM
 [ ] Ask supervisors to keep their link open until the badge reads synced, with no "pendiente" count.

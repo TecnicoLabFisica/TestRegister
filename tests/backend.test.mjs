@@ -232,13 +232,15 @@ test('setRegistration: closed gating, pre-close grace, reopen, setup clears', ()
   // setup clears the flag
   e.call({ action: 'setRegistration', adminKey, open: false });
   const s2 = e.call({ action: 'setup', adminKey, students, supervisors: [{ name: 'X', email: '', classroom: supA.classroom, expected_students: '5' }] });
-  assert.equal(e.call({ action: 'session', token: s2.supervisors[0].token }).error, 'not_started');
+  assert.equal(e.call({ action: 'session', token: s2.supervisors[0].token }).started, false);
   assert.equal(e.call({ action: 'dashboard', adminKey }).closed_at, '');
 });
 
 test('not started: gated until setRegistration open:true; setup resets', () => {
   const e = setupEnv(false), adminKey = e.adminKey, t = e.tokens[0];
-  for (const action of ['session', 'classroomStatus', 'selfCode']) assert.equal(e.call({ action, token: t }).error, 'not_started', action);
+  const s0 = e.call({ action: 'session', token: t });
+  assert.equal(s0.ok, true); assert.equal(s0.started, false);
+  for (const action of ['classroomStatus', 'selfCode']) assert.equal(e.call({ action, token: t }).error, 'not_started', action);
   const item = { id: inA[0].id, method: 'scan', client_ts: '2026-06-01T09:59:00Z', client_id: 'n1' };
   assert.equal(e.call({ action: 'register', token: t, items: [item] }).error, 'not_started');
   assert.equal(e.call({ action: 'selfRegister', classroom: supA.classroom, code: 'x', id: inA[0].id }).error, 'not_started');
@@ -246,7 +248,7 @@ test('not started: gated until setRegistration open:true; setup resets', () => {
   const s = e.call({ action: 'setRegistration', adminKey, open: true });
   assert.ok(s.started_at && s.closed_at === '');
   assert.equal(e.call({ action: 'dashboard', adminKey }).started_at, s.started_at);
-  assert.equal(e.call({ action: 'session', token: t }).ok, true);
+  assert.equal(e.call({ action: 'session', token: t }).started, true);
   e.call({ action: 'setup', adminKey, students, supervisors: [{ name: 'X', email: '', classroom: supA.classroom, expected_students: '5' }] });
   assert.equal(e.call({ action: 'dashboard', adminKey }).started_at, '');
 });

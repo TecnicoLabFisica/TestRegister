@@ -48,7 +48,7 @@ function dispatch(req) {
   if (has(sup)) {
     var s = readTab('supervisors').filter(function (x) { return x.token && x.token === req.token; })[0];
     if (!s) return fail('bad_token', 'Enlace no válido. Pida un enlace nuevo al administrador.');
-    if (!startedAt()) return notStartedFail();
+    if (a !== 'session' && !startedAt()) return notStartedFail();
     if (a !== 'register' && closedAt()) return closedFail();
     return sup[a](req, s);
   }
@@ -201,6 +201,7 @@ function session(req, s) {
   var students = readTab('students');
   return {
     ok: true,
+    started: !!startedAt(),
     supervisor: { name: s.name, classroom: s.classroom, expected_students: Number(s.expected_students) || 0 },
     coSupervisors: readTab('supervisors')
       .filter(function (p) { return p.classroom === s.classroom && p.token !== s.token; })

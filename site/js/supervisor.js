@@ -182,7 +182,9 @@
   function refreshStatus() {
     return api('classroomStatus', { token: token }).then(function (res) {
       online = true;
-      if (res.ok) serverRegs = res.registrations; else if (res.error === 'bad_token' || res.error === 'closed' || res.error === 'not_started') fail(S.title, errText(res));
+      if (res.ok) serverRegs = res.registrations;
+      else if (res.error === 'not_started') fail(S.title, S.notStarted);
+      else if (res.error === 'bad_token' || res.error === 'closed') fail(S.title, errText(res));
       render();
     }, function () { online = false; render(); });
   }
@@ -291,6 +293,7 @@
       return fail(S.title, errText(res));
     }
     session = res; try { localStorage.setItem(CKEY, JSON.stringify(res)); } catch (e) {}
+    if (res.started === false) return fail(S.title, S.notStarted);
     start();
   }, function () {
     try { session = JSON.parse(localStorage.getItem(CKEY)); } catch (e) {}

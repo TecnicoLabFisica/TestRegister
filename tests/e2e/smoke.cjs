@@ -84,6 +84,8 @@ async function run(browser, scheme) {
   const pa = await ctx.newPage(); hook(pa);
   await pa.goto(link); await pa.waitForSelector('#err:not(.hidden)');
   assert((await txt(pa,'#err')).includes('aún no ha comenzado'), 'supervisor not-started text');
+  const tok = new URL(link).searchParams.get('t');
+  assert(await pa.evaluate(k => localStorage.getItem('tr_session_' + k), tok), 'roster cached before Start');
   await pa.goto(base+'admin.html?api=mock'); await pa.click('#tabs [data-v=dash]'); await pa.waitForSelector('.crow');
   assert.equal(await pa.innerText('#bEnd'), 'Start registration');
   assert.equal(await txt(pa,'#endedPill'), 'Registration not started');
